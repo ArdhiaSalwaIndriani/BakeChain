@@ -5,14 +5,15 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class PembelianBahan extends Model
 {
     public const STATUS_DIRENCANAKAN = 'direncanakan';
-    public const STATUS_DIKONFIRMASI = 'dikonfirmasi';
+    public const STATUS_DIPROSES = 'diproses';
     public const STATUS_DIKIRIM = 'dikirim';
     public const STATUS_DITERIMA = 'diterima';
-    public const STATUS_DITOLAK = 'ditolak';
+    public const STATUS_DIBATALKAN = 'dibatalkan';
 
     protected $table = 'pembelian_bahan';
 
@@ -27,6 +28,10 @@ class PembelianBahan extends Model
         'total_estimasi',
         'status',
         'catatan',
+        'diproses_at',
+        'dikirim_at',
+        'diterima_at',
+        'catatan_pengiriman',
     ];
 
     protected function casts(): array
@@ -34,7 +39,10 @@ class PembelianBahan extends Model
         return [
             'tanggal_pesan' => 'date',
             'tanggal_estimasi_kirim' => 'date',
-            'jumlah' => 'decimal:2',
+            'diproses_at' => 'datetime',
+            'dikirim_at' => 'datetime',
+            'diterima_at' => 'datetime',
+            'jumlah' => 'decimal:3',
             'harga_per_unit' => 'decimal:2',
             'total_estimasi' => 'decimal:2',
         ];
@@ -42,12 +50,22 @@ class PembelianBahan extends Model
 
     public function supplier(): BelongsTo
     {
-        return $this->belongsTo(Supplier::class);
+        return $this->belongsTo(Supplier::class, 'supplier_id');
     }
 
     public function bahanBaku(): BelongsTo
     {
         return $this->belongsTo(BahanBaku::class, 'bahan_baku_id');
+    }
+
+    public function batches(): HasMany
+    {
+        return $this->hasMany(BatchBahan::class, 'pembelian_bahan_id');
+    }
+
+    public function penerimaan(): HasMany
+    {
+        return $this->hasMany(PenerimaanBahan::class, 'pembelian_bahan_id');
     }
 
     public function scopeMilikSupplier(Builder $query, int $supplierId): Builder

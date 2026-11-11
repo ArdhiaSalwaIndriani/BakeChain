@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Supplier;
 use Illuminate\Support\Facades\Schema;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
+
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -128,8 +129,8 @@ class SupplierController extends Controller
                 Rule::unique('users', 'email')->ignore($user->id),
             ],
             'nama_supplier' => ['required', 'string', 'max:255'],
-            'kontak' => ['nullable', 'string', 'max:255'],
-            'alamat' => ['nullable', 'string', 'max:1000'],
+            'kontak' => ['required', 'string', 'max:255'],
+            'alamat' => ['required', 'string', 'max:1000'],
             'profile_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ], [
             'name.required' => 'Nama akun wajib diisi.',
@@ -169,8 +170,8 @@ class SupplierController extends Controller
                     ->where('id', $supplier->id)
                     ->update([
                         'nama_supplier' => $data['nama_supplier'],
-                        'kontak' => $data['kontak'] ?? null,
-                        'alamat' => $data['alamat'] ?? null,
+                        'kontak' => $data['kontak'],
+                        'alamat' => $data['alamat'],
                         'updated_at' => now(),
                     ]);
             });
@@ -185,6 +186,13 @@ class SupplierController extends Controller
         if ($fotoBaru && $fotoLama) {
             Storage::disk('public')->delete($fotoLama);
         }
+
+        $user->name = $data['name'];
+        $user->email = $data['email'];
+        if ($fotoBaru && Schema::hasColumn('users', 'profile_photo_path')) {
+            $user->profile_photo_path = $fotoBaru;
+        }
+        Auth::setUser($user);
 
         return redirect()
             ->route('supplier.profil')

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -24,9 +25,17 @@ class EnsureRole
             return redirect()->route('login');
         }
 
-        // Sudah login, tetapi role tidak sesuai -> tolak (403).
+        // Sudah login dengan role yang tidak sesuai -> arahkan ke dashboard-nya.
         if (! $user->hasRole(...$roles)) {
-            abort(403, 'Kamu tidak memiliki akses ke halaman ini.');
+            $dashboard = match ($user->role) {
+                User::ROLE_ADMIN => 'admin.dashboard',
+                User::ROLE_PEMILIK => 'pemilik.dashboard',
+                User::ROLE_SUPPLIER => 'supplier.dashboard',
+                User::ROLE_CUSTOMER => 'customer.dashboard',
+                default => abort(403, 'Kamu tidak memiliki akses ke halaman ini.'),
+            };
+
+            return redirect()->route($dashboard);
         }
 
         return $next($request);

@@ -394,6 +394,7 @@ body{
 }
 </style>
     <link rel="stylesheet" href="{{ asset('css/bakechain-ui.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/pemilik-operasional.css') }}">
 
 <style id="bakechain-professional-ui">
 html,body,button,input,select,textarea,*{font-family:'Inter',sans-serif!important}body{font-size:15px!important;line-height:1.6!important;color:#202938!important;background:#f5f7fa!important}.sidebar{background:#fff!important;border-right:1px solid #e6e9ef!important;box-shadow:0 0 24px #17203308!important}.brand{color:#a91d2a!important}.section-title{background:transparent!important;border:0!important;color:#7b8493!important;border-radius:12px!important}.menu-link,.logout-btn{font-family:'Inter',sans-serif!important;font-size:14px!important;border-radius:12px!important}.menu-link.active{border:0!important;background:#fff1f2!important;color:#a91d2a!important}.main{background:#f5f7fa!important}.topbar-title{border:0!important;padding-left:0!important}.topbar h1{font-size:clamp(25px,2vw,32px)!important;color:#202938!important}.topbar p{font-size:14px!important;color:#667085!important}.dashboard-page,.admin-dashboard,.customer-dashboard{font-family:'Inter',sans-serif!important;color:#202938!important}.dashboard-banner,.admin-banner,.customer-banner{border-radius:22px!important;background:linear-gradient(115deg,#8f1824,#b82b37)!important;padding:28px 30px!important;box-shadow:0 12px 30px #941e2b1a!important}.dashboard-banner h2,.admin-banner h2,.customer-banner h2{font-size:24px!important}.stats,.admin-stats,.customer-stats{gap:18px!important}.stat,.admin-stat,.customer-stat,.panel,.admin-panel,.customer-panel,.dashboard-card,.card,.form-card,.summary-card,.chart-card{border:1px solid #e6e9ef!important;border-top:1px solid #e6e9ef!important;border-radius:20px!important;box-shadow:0 5px 20px #18223007!important;background:#fff!important}.stat,.admin-stat,.customer-stat{padding:22px!important;min-height:128px!important}.stat p,.admin-stat p,.customer-stat p{font-size:13px!important;color:#667085!important}.stat h3,.admin-stat h3,.customer-stat h3{font-size:32px!important;color:#202938!important}.panel,.admin-panel,.customer-panel{padding:24px!important}.panel-heading h3,.admin-panel-heading h3,.customer-panel-heading h3{font-size:17px!important;color:#202938!important}.btn-red,.btn,.button,button{border-radius:12px!important;font-family:'Inter',sans-serif!important;font-size:14px!important}.order-status,.badge{border:0!important;border-radius:999px!important;padding:6px 10px!important;font-size:12px!important}table{font-size:14px!important}th{font-size:12px!important;background:#f8f9fb!important;color:#667085!important}td,th{padding:14px 13px!important;border-color:#edf0f4!important}input,select,textarea{border-radius:12px!important;font-size:14px!important;min-height:44px}@media(max-width:900px){.stats,.admin-stats,.customer-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:560px){.stats,.admin-stats,.customer-stats{grid-template-columns:1fr!important}.dashboard-banner,.admin-banner,.customer-banner{padding:22px!important}}
@@ -416,29 +417,22 @@ html,body,button,input,select,textarea,*{font-family:'Inter',sans-serif!importan
 
     <div class="section-title">MANAJEMEN USAHA</div>
 
-    @foreach(['Supplier','Bahan Baku','Pembelian','Penerimaan Bahan','Batch & Kedaluwarsa','Stok Bahan','Produksi','Produk Bakery','Pre-Order','Laporan'] as $i => $item)
-        @php
-            $itemRoute = match ($item) {
-                'Supplier' => 'pemilik.supplier.index',
-                'Bahan Baku' => 'pemilik.bahan-baku.index',
-                'Pembelian' => 'pemilik.pembelian.index',
-                'Penerimaan Bahan' => 'pemilik.penerimaan.index',
-                'Batch & Kedaluwarsa' => 'pemilik.batch.index',
-                default => null,
-            };
-            $itemActive = $itemRoute && request()->routeIs(
-                match ($item) {
-                    'Supplier' => 'pemilik.supplier.*',
-                    'Bahan Baku' => 'pemilik.bahan-baku.*',
-                    'Pembelian' => 'pemilik.pembelian.*',
-                    'Penerimaan Bahan' => 'pemilik.penerimaan.*',
-                    default => 'pemilik.batch.*',
-                }
-            );
-        @endphp
-        <a class="menu-link {{ $itemActive ? 'active' : '' }}"
-           href="{{ $itemRoute ? route($itemRoute) : '#' }}">
-            <span class="menu-icon">{{ sprintf('%02d',$i+1) }}</span>{{ $item }}
+    @foreach([
+        ['Supplier', 'pemilik.supplier.index', 'pemilik.supplier.*'],
+        ['Bahan Baku', 'pemilik.bahan-baku.index', 'pemilik.bahan-baku.*'],
+        ['Pembelian', 'pemilik.pembelian.index', 'pemilik.pembelian.*'],
+        ['Penerimaan Bahan', 'pemilik.penerimaan.index', 'pemilik.penerimaan.*'],
+        ['Batch & Kedaluwarsa', 'pemilik.batch.index', 'pemilik.batch.*'],
+        ['Stok Bahan', 'pemilik.stok.index', 'pemilik.stok.*'],
+        ['Produksi', 'pemilik.produksi.index', 'pemilik.produksi.*'],
+        ['Produk Bakery', 'pemilik.produk.index', 'pemilik.produk.*'],
+        ['Pre-Order', 'pemilik.pesanan.index', 'pemilik.pesanan.*'],
+        ['Riwayat', 'pemilik.riwayat.index', 'pemilik.riwayat.*'],
+        ['Laporan', 'pemilik.laporan.index', 'pemilik.laporan.*'],
+    ] as $i => $item)
+        <a class="menu-link {{ request()->routeIs($item[2]) ? 'active' : '' }}"
+           href="{{ route($item[1]) }}">
+            <span class="menu-icon">{{ sprintf('%02d', $i + 1) }}</span>{{ $item[0] }}
         </a>
     @endforeach
 
