@@ -1,0 +1,348 @@
+.owner-ops {
+    color: #202938;
+}
+
+.owner-ops-toolbar,
+.owner-ops-card-heading,
+.owner-ops-actions,
+.owner-ops-inline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.owner-ops-toolbar {
+    margin-bottom: 18px;
+    color: #667085;
+    font-size: 13px;
+}
+
+.owner-ops-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.owner-ops-stat,
+.owner-ops-card {
+    min-width: 0;
+    border: 1px solid #e6e9ef;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 5px 20px #18223007;
+}
+
+.owner-ops-stat {
+    padding: 18px;
+}
+
+.owner-ops-stat span,
+.owner-ops-muted,
+.owner-ops-table small {
+    color: #667085;
+    font-size: 12px;
+}
+
+.owner-ops-stat strong {
+    display: block;
+    margin-top: 6px;
+    color: #202938;
+    font-size: 26px;
+}
+
+.owner-ops-card {
+    margin-bottom: 18px;
+    padding: 20px;
+}
+
+.owner-ops-card-heading {
+    margin-bottom: 16px;
+}
+
+.owner-ops-card-heading h2 {
+    color: #202938;
+    font-size: 17px;
+}
+
+.owner-ops-card-heading p {
+    margin-top: 4px;
+    color: #667085;
+    font-size: 12px;
+}
+
+.owner-ops-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.owner-ops-field {
+    min-width: 0;
+}
+
+.owner-ops-field-wide {
+    grid-column: 1 / -1;
+}
+
+.owner-ops-field label {
+    display: block;
+    margin-bottom: 6px;
+    color: #344054;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.owner-ops-field input,
+.owner-ops-field select,
+.owner-ops-field textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 11px;
+    border: 1px solid #d0d5dd;
+    border-radius: 10px;
+    background: #fff;
+    color: #202938;
+    font: inherit;
+    font-size: 13px;
+}
+
+.owner-ops-field textarea {
+    min-height: 78px;
+    resize: vertical;
+}
+
+.owner-ops-field input:focus,
+.owner-ops-field select:focus,
+.owner-ops-field textarea:focus {
+    outline: 3px solid #a91d2a20;
+    border-color: #a91d2a;
+}
+
+.owner-ops-actions {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    margin-top: 16px;
+}
+
+.owner-ops-button,
+.owner-ops-link-button {
+    display: inline-flex;
+    min-height: 38px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 13px;
+    border: 1px solid #a91d2a;
+    border-radius: 10px;
+    background: #a91d2a;
+    color: #fff;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.owner-ops-button:hover,
+.owner-ops-link-button:hover {
+    background: #861824;
+    color: #fff;
+}
+
+.owner-ops-button-secondary {
+    border-color: #d0d5dd;
+    background: #fff;
+    color: #344054;
+}
+
+.owner-ops-button-secondary:hover {
+    border-color: #a91d2a;
+    background: #fff7f7;
+    color: #861824;
+}
+
+.owner-ops-button-danger {
+    border-color: #d92d20;
+    background: #fff;
+    color: #b42318;
+}
+
+.owner-ops-button-danger:hover {
+    background: #fff1f0;
+    color: #912018;
+}
+
+.owner-ops-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.owner-ops-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 13px;
+}
+
+.owner-ops-table th,
+.owner-ops-table td {
+    padding: 12px;
+    border-bottom: 1px solid #edf0f4;
+    vertical-align: top;
+}
+
+.owner-ops-table th {
+    background: #f8f9fb;
+    color: #667085;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.owner-ops-table td strong {
+    color: #202938;
+}
+
+.owner-ops-table form {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.owner-ops-table select {
+    min-height: 36px;
+    max-width: 190px;
+    padding: 6px 8px;
+    border: 1px solid #d0d5dd;
+    border-radius: 9px;
+    background: #fff;
+    color: #344054;
+    font: inherit;
+    font-size: 12px;
+}
+
+.owner-ops-notice,
+.owner-ops-warning,
+.owner-ops-empty {
+    margin-bottom: 15px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+.owner-ops-notice {
+    border: 1px solid #abefc6;
+    background: #ecfdf3;
+    color: #067647;
+}
+
+.owner-ops-warning {
+    border: 1px solid #fedf89;
+    background: #fffaeb;
+    color: #93370d;
+}
+
+.owner-ops-error {
+    margin-top: 5px;
+    color: #b42318;
+    font-size: 11px;
+}
+
+.owner-ops-empty {
+    margin: 0;
+    background: #f8f9fb;
+    color: #667085;
+    text-align: center;
+}
+
+.owner-ops-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: #f2f4f7;
+    color: #475467;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.owner-ops-badge-danger {
+    background: #fee4e2;
+    color: #b42318;
+}
+
+.owner-ops-badge-warning {
+    background: #fef0c7;
+    color: #93370d;
+}
+
+.owner-ops-badge-success {
+    background: #dcfae6;
+    color: #067647;
+}
+
+.owner-ops-ingredient-row {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) minmax(120px, .7fr) auto;
+    align-items: end;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.owner-ops-text-link {
+    color: #a91d2a;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.owner-ops-text-link:hover {
+    text-decoration: underline;
+}
+
+.owner-ops-actions form {
+    display: inline;
+}
+
+.owner-ops-actions .owner-ops-text-link {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+}
+
+@media (max-width: 900px) {
+    .owner-ops-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .owner-ops-card {
+        padding: 15px;
+    }
+
+    .owner-ops-toolbar,
+    .owner-ops-card-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .owner-ops-fields,
+    .owner-ops-grid,
+    .owner-ops-ingredient-row {
+        grid-template-columns: 1fr;
+    }
+
+    .owner-ops-field-wide {
+        grid-column: auto;
+    }
+
+    .owner-ops-table form {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

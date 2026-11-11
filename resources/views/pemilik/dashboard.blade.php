@@ -3,6 +3,30 @@
 @section('title', 'Dashboard')
 
 @section('content')
+@php
+    $orderProducts = array_values(array_unique(array_merge(
+        array_column($products, 'nama'),
+        ['Roti Cokelat', 'Roti Keju', 'Brownies', 'Kue Bolu']
+    )));
+    $stockItems = collect($materials)->map(function (array $material) use ($batches): array {
+        $stock = collect($batches)
+            ->where('material_id', $material['id'])
+            ->filter(fn (array $batch): bool => $batch['tanggal_kedaluwarsa'] >= now()->toDateString())
+            ->sum(fn (array $batch): float => (float) ($batch['jumlah_sisa'] ?? $batch['jumlah']));
+
+        return [
+            'nama' => $material['nama'],
+            'satuan' => $material['satuan'],
+            'stok' => $stock,
+            'minimum' => (float) $material['stok_minimum'],
+        ];
+    });
+    $expiringBatches = collect($batches)
+        ->filter(fn (array $batch): bool => (float) ($batch['jumlah_sisa'] ?? $batch['jumlah']) > 0
+            && $batch['tanggal_kedaluwarsa'] <= now()->addDays(30)->toDateString())
+        ->sortBy('tanggal_kedaluwarsa')
+        ->take(3);
+@endphp
 <style>
 .dashboard-page {
     font-family: 'Inter', sans-serif;
@@ -344,9 +368,11 @@
 
     <div class="stats">
         <div class="stat"><p>Total Pesanan</p><h3>{{ count($orders) }}</h3></div>
-        <div class="stat"><p>Pesanan Diproses</p><h3>{{ collect($orders)->where('status', 'Diproses')->count() }}</h3></div>
-        <div class="stat"><p>Jenis Bahan Baku</p><h3>0</h3></div>
-        <div class="stat"><p>Produk Tersedia</p><h3>0</h3></div>
+        <div class="stat"><p>Pesanan Diproses</p><h3>{{ collect($orders)->whereIn('status', ['Diproses', 'Siap Diambil'])->count() }}</h3></div>
+        <div class="stat"><p>Pembelian Bahan</p><h3>{{ count($purchases) }}</h3></div>
+        <div class="stat"><p>Produksi Tercatat</p><h3>{{ count($productions) }}</h3></div>
+        <div class="stat"><p>Stok Menipis</p><h3>{{ $stockItems->filter(fn (array $item): bool => $item['stok'] <= $item['minimum'])->count() }}</h3></div>
+        <div class="stat"><p>Produk Bakery</p><h3>{{ count($products) }}</h3></div>
     </div>
 
     <div class="panel">
@@ -354,7 +380,7 @@
             <h3>Pesanan Terbaru</h3>
             <div>
                 <button type="button" class="btn-red" id="btnTambahPesanan">Tambah Pesanan Baru</button>
-                <a href="#" style="margin-left:10px">Lihat semua</a>
+                <a href="{{ route('pemilik.pesanan.index') }}" style="margin-left:10px">Lihat semua</a>
             </div>
         </div>
         @if(session('success'))
@@ -382,15 +408,32 @@
 
     <div class="bottom-grid">
         <div class="panel">
-            <div class="panel-heading"><h3>Pemantauan Stok Bahan Baku</h3><a href="#">Lihat semua</a></div>
-            <div class="stock-item"><div><div class="stock-name">Tepung Terigu</div><div class="stock-description">Bahan baku</div></div><div class="stock-right"><div class="stock-number">25 kg</div><span class="stock-status">Stok tersedia</span></div></div>
-            <div class="stock-item"><div><div class="stock-name">Gula Pasir</div><div class="stock-description">Bahan baku</div></div><div class="stock-right"><div class="stock-number">12 kg</div><span class="stock-status">Stok tersedia</span></div></div>
-            <div class="stock-item"><div><div class="stock-name">Mentega</div><div class="stock-description">Bahan baku</div></div><div class="stock-right"><div class="stock-number">3 kg</div><span class="stock-status low">Stok menipis</span></div></div>
+            <div class="panel-heading"><h3>Pemantauan Stok Bahan Baku</h3><a href="{{ route('pemilik.stok.index') }}">Lihat semua</a></div>
+            @forelse($stockItems->take(4) as $item)
+                <div class="stock-item">
+                    <div><div class="stock-name">{{ $item['nama'] }}</div><div class="stock-description">Minimum {{ number_format($item['minimum'], 0, ',', '.') }} {{ $item['satuan'] }}</div></div>
+                    <div class="stock-right">
+                        <div class="stock-number">{{ number_format($item['stok'], 3, ',', '.') }} {{ $item['satuan'] }}</div>
+                        <span class="stock-status {{ $item['stok'] <= $item['minimum'] ? 'low' : '' }}">{{ $item['stok'] <= $item['minimum'] ? 'Stok menipis' : 'Stok tersedia' }}</span>
+                    </div>
+                </div>
+            @empty
+                <p class="expiry-info">Belum ada data bahan baku. <a href="{{ route('pemilik.bahan-baku.index') }}">Tambah bahan baku</a>.</p>
+            @endforelse
         </div>
         <div class="panel">
-            <div class="panel-heading"><h3>Pemantauan Kedaluwarsa</h3><a href="#">Lihat semua</a></div>
-            <div class="stock-item"><div><div class="stock-name">Bahan Baku</div><div class="stock-description">Periksa tanggal kedaluwarsa bahan</div></div><div class="stock-right"><div class="stock-number">0</div><span class="stock-status">Perlu diperiksa</span></div></div>
-            <p class="expiry-info">Informasi kedaluwarsa akan ditampilkan berdasarkan data batch bahan baku.</p>
+            <div class="panel-heading"><h3>Pemantauan Kedaluwarsa</h3><a href="{{ route('pemilik.stok.index') }}">Lihat semua</a></div>
+            @forelse($expiringBatches as $batch)
+                <div class="stock-item">
+                    <div><div class="stock-name">{{ $batch['material_nama'] }}</div><div class="stock-description">{{ $batch['kode_batch'] }}</div></div>
+                    <div class="stock-right">
+                        <div class="stock-number">{{ \Illuminate\Support\Carbon::parse($batch['tanggal_kedaluwarsa'])->format('d/m/Y') }}</div>
+                        <span class="stock-status low">{{ $batch['tanggal_kedaluwarsa'] < now()->toDateString() ? 'Kedaluwarsa' : 'Prioritaskan FEFO' }}</span>
+                    </div>
+                </div>
+            @empty
+                <p class="expiry-info">Tidak ada batch yang mendekati tanggal kedaluwarsa.</p>
+            @endforelse
         </div>
     </div>
 </div>
@@ -415,7 +458,7 @@
             <label for="produk">Produk Bakery</label>
             <select id="produk" name="produk" required>
                 <option value="">Pilih produk</option>
-                @foreach(['Roti Cokelat','Roti Keju','Brownies','Kue Bolu'] as $produk)
+                @foreach($orderProducts as $produk)
                     <option value="{{ $produk }}" @selected(old('produk') === $produk)>{{ $produk }}</option>
                 @endforeach
             </select>

@@ -480,6 +480,9 @@
     @if(session('success'))
         <div class="batch-notice">{{ session('success') }}</div>
     @endif
+    @error('batch')
+        <div class="batch-warning">{{ $message }}</div>
+    @enderror
 
     @php
         $today = now()->startOfDay();
@@ -487,6 +490,10 @@
         $expiredCount = 0;
         $soonCount = 0;
         foreach ($batches as $summaryBatch) {
+            if ((float) ($summaryBatch['jumlah_sisa'] ?? $summaryBatch['jumlah']) <= 0) {
+                continue;
+            }
+
             $expiry = \Illuminate\Support\Carbon::parse($summaryBatch['tanggal_kedaluwarsa'])->startOfDay();
             $expiredCount += $expiry->lt($today) ? 1 : 0;
             $soonCount += !$expiry->lt($today) && $expiry->lte($soonDate) ? 1 : 0;
@@ -633,17 +640,24 @@
                             </div>
                         </div>
                         <div class="batch-card-quantity">
-                            <strong>{{ $item['jumlah'] }}</strong>
-                            <span>{{ $item['satuan'] }} tersedia</span>
+                            <strong>{{ rtrim(rtrim(number_format((float) ($item['jumlah_sisa'] ?? $item['jumlah']), 3, ',', '.'), '0'), ',') }}</strong>
+                            <span>{{ $item['satuan'] }} tersisa</span>
+                            @if((float) ($item['jumlah_sisa'] ?? $item['jumlah']) < (float) $item['jumlah'])
+                                <span>Awal {{ $item['jumlah'] }} {{ $item['satuan'] }}</span>
+                            @endif
                         </div>
                         <footer class="batch-card-footer">
                             <div class="batch-row-actions">
-                                <a href="{{ route('pemilik.batch.edit', $item['id']) }}">Ubah</a>
-                                <form action="{{ route('pemilik.batch.destroy', $item['id']) }}" method="POST" onsubmit="return confirm('Hapus batch ini?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit">Hapus</button>
-                                </form>
+                                @if((float) $item['jumlah'] > (float) ($item['jumlah_sisa'] ?? $item['jumlah']))
+                                    <span class="batch-field-help">Batch sudah digunakan pada produksi.</span>
+                                @else
+                                    <a href="{{ route('pemilik.batch.edit', $item['id']) }}">Ubah</a>
+                                    <form action="{{ route('pemilik.batch.destroy', $item['id']) }}" method="POST" onsubmit="return confirm('Hapus batch ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit">Hapus</button>
+                                    </form>
+                                @endif
                             </div>
                         </footer>
                     </article>
