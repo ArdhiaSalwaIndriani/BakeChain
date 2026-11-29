@@ -11,7 +11,7 @@
 
 <div class="owner-ops">
     <div class="owner-ops-toolbar">
-        <p>Data produk dan resep disimpan sementara dalam sesi ini.</p>
+        <p>Produk bakery disimpan di database dan dapat langsung dilihat Customer.</p>
         <span>{{ count($products) }} produk terdaftar</span>
     </div>
 

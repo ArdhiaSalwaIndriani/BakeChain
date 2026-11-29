@@ -14,6 +14,8 @@ class Supplier extends Model
         'user_id',
         'nama_supplier',
         'kontak',
+        'telepon',
+        'email',
         'alamat',
     ];
 
@@ -24,11 +26,11 @@ class Supplier extends Model
 
     public function pembelian(): HasMany
     {
-        return $this->hasMany(PembelianBahan::class);
+        return $this->hasMany(PembelianBahan::class, 'supplier_id');
     }
 
     public function batches(): HasMany
     {
-        return $this->hasMany(BatchBahan::class);
+        return $this->hasMany(BatchBahan::class, 'supplier_id');
     }
 }

@@ -57,3 +57,71 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
 # BakeChain
+
+## Setup lokal dengan HeidiSQL
+
+HeidiSQL adalah klien database; aplikasi terhubung ke MySQL/MariaDB yang sedang
+berjalan di komputer. Buat database bernama `bakechain` di HeidiSQL dengan
+encoding `utf8mb4`, lalu atur `.env`:
+
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=bakechain
+DB_USERNAME=root
+DB_PASSWORD=
+SESSION_DRIVER=database
+SESSION_ENCRYPT=true
+```
+
+Pastikan ekstensi PHP `pdo_mysql` aktif. Untuk database existing, jangan
+menjalankan `migrate:fresh` atau `db:wipe`. Jalankan perintah berikut satu per
+satu dari folder proyek:
+
+```powershell
+php artisan config:clear
+php artisan migrate
+php artisan migrate:status
+```
+
+Migration BakeChain akan memakai tabel existing (`produk`, bukan membuat tabel
+baru `produks`), menambahkan kolom yang belum ada, dan membuat tabel operasional
+yang memang belum tersedia. Setelah status migration menunjukkan semuanya
+`Ran`, jalankan seeder hanya jika ingin menambahkan akun dan data demo yang belum
+ada:
+
+```powershell
+php artisan db:seed
+```
+
+Seeder menggunakan insert-if-missing dan tidak memperbarui baris existing dengan
+kunci demo yang sama. `php artisan migrate --seed` tidak menghapus data, tetapi
+menjalankan migrasi dan menambah data demo dalam satu langkah tanpa jeda untuk
+memeriksa status; untuk database existing, jalankan migrasi, periksa status, dan
+seed secara terpisah. Schema MySQL/MariaDB bisa dilihat dan dikelola di HeidiSQL.
+
+Seeder lokal membuat akun demo berikut:
+
+| Peran | Email | Password |
+| --- | --- | --- |
+| Pemilik UMKM | `pemilik@bakechain.com` | `bakechain12345` |
+| Admin | `admin@bakechain.com` | `admin12345` |
+| Supplier | `supplier@bakechain.com` | `supplier12345` |
+
+Ganti password demo sebelum aplikasi dipakai di lingkungan bersama/produksi.
+Password disimpan dengan hashing Laravel, sesi terenkripsi, login dibatasi
+percobaannya, dan akses area Pemilik dibatasi berdasarkan role akun.
+
+Data supplier, bahan baku, pembelian, penerimaan, batch, resep produk, produksi,
+dan detail pemakaian bahan tersimpan pada tabel relasional `suppliers`,
+`bahan_baku`, `pembelian_bahan`, `penerimaan_bahan`, `batch_bahan`,
+`resep_produk`, `produksi`, dan `detail_produksi`. Produk dan pre-order Customer
+tetap menggunakan tabel `produk`, `pre_orders`, dan `detail_pre_orders`;
+perubahan status oleh Pemilik langsung tersimpan untuk Customer.
+
+Saat migrasi, supplier dan bahan baku dari payload sesi lama diimpor jika belum
+ada berdasarkan nama. Payload aslinya tetap disimpan di `data_operasional_lama`.
+Jika payload berisi jenis data lama lain yang belum bisa dipetakan, migrasi
+berhenti sebelum mengubah schema agar data tersebut tidak disembunyikan atau
+dihilangkan.

@@ -21,9 +21,9 @@
 
     $completedOrders = $orders->where('status', 'Selesai')->count();
 
-    $totalProducts = DB::table('produks')->count();
+    $totalProducts = DB::table('produk')->count();
 
-    $products = DB::table('produks')
+    $products = DB::table('produk')
         ->orderBy('nama_produk')
         ->limit(4)
         ->get();

@@ -4,14 +4,12 @@
 
 @section('content')
 @php
-    $orderProducts = array_values(array_unique(array_merge(
-        array_column($products, 'nama'),
-        ['Roti Cokelat', 'Roti Keju', 'Brownies', 'Kue Bolu']
-    )));
+    $orderProducts = array_column($products, 'nama');
     $stockItems = collect($materials)->map(function (array $material) use ($batches): array {
         $stock = collect($batches)
             ->where('material_id', $material['id'])
-            ->filter(fn (array $batch): bool => $batch['tanggal_kedaluwarsa'] >= now()->toDateString())
+            ->filter(fn (array $batch): bool => filled($batch['tanggal_kedaluwarsa'])
+                && $batch['tanggal_kedaluwarsa'] >= now()->toDateString())
             ->sum(fn (array $batch): float => (float) ($batch['jumlah_sisa'] ?? $batch['jumlah']));
 
         return [
@@ -23,6 +21,7 @@
     });
     $expiringBatches = collect($batches)
         ->filter(fn (array $batch): bool => (float) ($batch['jumlah_sisa'] ?? $batch['jumlah']) > 0
+            && filled($batch['tanggal_kedaluwarsa'])
             && $batch['tanggal_kedaluwarsa'] <= now()->addDays(30)->toDateString())
         ->sortBy('tanggal_kedaluwarsa')
         ->take(3);
@@ -362,7 +361,7 @@
     <div class="dashboard-banner">
         <div>
             <span>BAKECHAIN · PEMILIK UMKM</span>
-            <h2>Selamat datang, {{ session('pemilik_nama', 'Pemilik BakeChain') }}</h2>
+            <h2>Selamat datang, Pemilik UMKM</h2>
         </div>
     </div>
 
@@ -468,15 +467,11 @@
             <input id="jumlah" name="jumlah" type="number" min="1" max="99999" step="1" value="{{ old('jumlah') }}" placeholder="Masukkan jumlah" required>
             @error('jumlah')<p class="popup-error">{{ $message }}</p>@enderror
 
-            <label for="total">Total Harga (Rp)</label>
-            <input id="total" name="total" type="number" min="0" max="999999999" step="1" value="{{ old('total') }}" placeholder="Masukkan total harga" required>
-            @error('total')<p class="popup-error">{{ $message }}</p>@enderror
-
             <label for="catatan">Catatan (opsional)</label>
             <textarea id="catatan" name="catatan" rows="2" maxlength="255" placeholder="Catatan tambahan">{{ old('catatan') }}</textarea>
             @error('catatan')<p class="popup-error">{{ $message }}</p>@enderror
 
-            <p class="popup-note">Pesanan disimpan sementara dalam sesi ini.</p>
+            <p class="popup-note">Harga dihitung dari harga produk yang tersimpan di database.</p>
             <div class="popup-actions">
                 <button type="button" class="btn-cancel" id="btnBatalPopup">Batal</button>
                 <button type="submit" class="btn-red">Simpan Pesanan</button>

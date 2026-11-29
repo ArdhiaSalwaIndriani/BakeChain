@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Customer;
 
+use App\Http\Controllers\Controller;
 use App\Models\Produk;
 use App\Models\PreOrder;
 use App\Models\DetailPreOrder;
@@ -174,6 +175,7 @@ class CustomerOrderController extends Controller
                 DetailPreOrder::create([
                     'pre_order_id' => $order->id,
                     'produk_id' => $productId,
+                    'nama_produk' => $item['nama_produk'],
                     'jumlah' => (int) $item['jumlah'],
                     'harga' => (float) $item['harga'],
                     'subtotal' => (float) $item['harga'] * (int) $item['jumlah'],

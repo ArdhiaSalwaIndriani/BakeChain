@@ -5,6 +5,9 @@
 .env.production
 .phpactor.json
 .phpunit.result.cache
+/database/*.sqlite
+/storage/app/public/profile-photos/*
+/storage/framework/views/*
 /.codex
 /.cursor/
 /.idea

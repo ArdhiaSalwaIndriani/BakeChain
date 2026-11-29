@@ -9,14 +9,16 @@
     $stockRows = collect($materials)->map(function (array $material) use ($batches): array {
         $materialBatches = collect($batches)->where('material_id', $material['id']);
         $available = $materialBatches
-            ->filter(fn (array $batch): bool => $batch['tanggal_kedaluwarsa'] >= now()->toDateString())
+            ->filter(fn (array $batch): bool => filled($batch['tanggal_kedaluwarsa'])
+                && $batch['tanggal_kedaluwarsa'] >= now()->toDateString())
             ->sum(fn (array $batch): float => (float) ($batch['jumlah_sisa'] ?? $batch['jumlah']));
 
         return [
             'material' => $material,
             'available' => $available,
             'batch_count' => $materialBatches
-                ->filter(fn (array $batch): bool => $batch['tanggal_kedaluwarsa'] >= now()->toDateString()
+                ->filter(fn (array $batch): bool => filled($batch['tanggal_kedaluwarsa'])
+                    && $batch['tanggal_kedaluwarsa'] >= now()->toDateString()
                     && (float) ($batch['jumlah_sisa'] ?? $batch['jumlah']) > 0)
                 ->count(),
             'is_low' => $available <= (float) $material['stok_minimum'],
@@ -25,6 +27,7 @@
     $lowStockCount = $stockRows->where('is_low', true)->count();
     $nearExpiryBatches = collect($batches)
         ->filter(fn (array $batch): bool => (float) ($batch['jumlah_sisa'] ?? $batch['jumlah']) > 0
+            && filled($batch['tanggal_kedaluwarsa'])
             && $batch['tanggal_kedaluwarsa'] <= now()->addDays(30)->toDateString())
         ->sortBy('tanggal_kedaluwarsa')
         ->values();
@@ -93,10 +96,10 @@
                             <td><strong>{{ $batch['kode_batch'] }}</strong></td>
                             <td>{{ $batch['material_nama'] }}</td>
                             <td>{{ rtrim(rtrim(number_format((float) ($batch['jumlah_sisa'] ?? $batch['jumlah']), 3, ',', '.'), '0'), ',') }} {{ $batch['satuan'] }}</td>
-                            <td>{{ \Illuminate\Support\Carbon::parse($batch['tanggal_kedaluwarsa'])->format('d/m/Y') }}</td>
+                            <td>{{ $batch['tanggal_kedaluwarsa'] ? \Illuminate\Support\Carbon::parse($batch['tanggal_kedaluwarsa'])->format('d/m/Y') : 'Belum diisi' }}</td>
                             <td>
                                 <span class="owner-ops-badge {{ $expired ? 'owner-ops-badge-danger' : 'owner-ops-badge-warning' }}">
-                                    {{ $expired ? 'Kedaluwarsa' : 'Prioritaskan FEFO' }}
+                                    {{ !$batch['tanggal_kedaluwarsa'] ? 'Tanggal belum diisi' : ($expired ? 'Kedaluwarsa' : 'Prioritaskan FEFO') }}
                                 </span>
                             </td>
                         </tr>

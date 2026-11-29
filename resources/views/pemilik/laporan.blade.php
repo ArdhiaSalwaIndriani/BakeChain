@@ -9,7 +9,8 @@
     $lowStock = collect($materials)->filter(function (array $material) use ($batches): bool {
         $stock = collect($batches)
             ->where('material_id', $material['id'])
-            ->filter(fn (array $batch): bool => $batch['tanggal_kedaluwarsa'] >= now()->toDateString())
+            ->filter(fn (array $batch): bool => filled($batch['tanggal_kedaluwarsa'])
+                && $batch['tanggal_kedaluwarsa'] >= now()->toDateString())
             ->sum(fn (array $batch): float => (float) ($batch['jumlah_sisa'] ?? $batch['jumlah']));
 
         return $stock <= (float) $material['stok_minimum'];
@@ -22,7 +23,7 @@
 
 <div class="owner-ops">
     <div class="owner-ops-toolbar">
-        <p>Ringkasan berdasarkan catatan yang tersimpan pada sesi ini.</p>
+        <p>Ringkasan berdasarkan data operasional di database.</p>
         <span>Diperbarui {{ now()->format('d/m/Y H:i') }}</span>
     </div>
 
@@ -67,7 +68,8 @@
                         @php
                             $stock = collect($batches)
                                 ->where('material_id', $material['id'])
-                                ->filter(fn (array $batch): bool => $batch['tanggal_kedaluwarsa'] >= now()->toDateString())
+                                ->filter(fn (array $batch): bool => filled($batch['tanggal_kedaluwarsa'])
+                                    && $batch['tanggal_kedaluwarsa'] >= now()->toDateString())
                                 ->sum(fn (array $batch): float => (float) ($batch['jumlah_sisa'] ?? $batch['jumlah']));
                         @endphp
                         <tr>

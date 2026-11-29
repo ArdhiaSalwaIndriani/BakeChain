@@ -16,7 +16,7 @@
             <div>
                 <h2>Daftar Pre-Order</h2>
                 <p>{{ count($orders) }} pesanan · ubah status sesuai perkembangan pesanan.</p>
-                <p>Daftar ini memakai data sesi Pemilik. Integrasi pesanan Customer dari database belum diaktifkan.</p>
+                <p>Daftar ini mencakup pre-order Customer dan pesanan manual Pemilik.</p>
             </div>
         </div>
         <div class="owner-ops-table-wrap">

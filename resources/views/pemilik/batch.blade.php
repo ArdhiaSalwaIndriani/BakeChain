@@ -494,6 +494,10 @@
                 continue;
             }
 
+            if (!filled($summaryBatch['tanggal_kedaluwarsa'])) {
+                continue;
+            }
+
             $expiry = \Illuminate\Support\Carbon::parse($summaryBatch['tanggal_kedaluwarsa'])->startOfDay();
             $expiredCount += $expiry->lt($today) ? 1 : 0;
             $soonCount += !$expiry->lt($today) && $expiry->lte($soonDate) ? 1 : 0;
@@ -622,21 +626,23 @@
             <div class="batch-card-list">
                 @forelse(collect($batches)->sortBy('tanggal_kedaluwarsa') as $item)
                     @php
-                        $itemExpiry = \Illuminate\Support\Carbon::parse($item['tanggal_kedaluwarsa'])->startOfDay();
-                        $isExpired = $itemExpiry->lt($today);
-                        $isSoon = !$isExpired && $itemExpiry->lte($soonDate);
+                        $itemExpiry = $item['tanggal_kedaluwarsa']
+                            ? \Illuminate\Support\Carbon::parse($item['tanggal_kedaluwarsa'])->startOfDay()
+                            : null;
+                        $isExpired = $itemExpiry?->lt($today) ?? false;
+                        $isSoon = $itemExpiry !== null && !$isExpired && $itemExpiry->lte($soonDate);
                     @endphp
                     <article class="batch-card">
                         <div class="batch-card-main">
                             <div class="batch-card-top">
                                 <strong class="batch-code">{{ $item['kode_batch'] }}</strong>
-                                <span class="batch-state {{ $isExpired ? 'expired' : ($isSoon ? 'soon' : '') }}">{{ $isExpired ? 'Kedaluwarsa' : ($isSoon ? 'Segera' : 'Aman') }}</span>
+                                <span class="batch-state {{ $isExpired ? 'expired' : ($isSoon ? 'soon' : '') }}">{{ !$itemExpiry ? 'Tanggal belum diisi' : ($isExpired ? 'Kedaluwarsa' : ($isSoon ? 'Segera' : 'Aman')) }}</span>
                             </div>
                             <p class="batch-ingredient">{{ $item['material_nama'] }}</p>
                             <p class="batch-supplier">Supplier · {{ $item['supplier_nama'] }}</p>
                             <div class="batch-facts">
                                 <div><span>Tanggal Masuk</span><strong>{{ \Illuminate\Support\Carbon::parse($item['tanggal_masuk'])->format('d/m/Y') }}</strong></div>
-                                <div><span>Kedaluwarsa</span><strong>{{ \Illuminate\Support\Carbon::parse($item['tanggal_kedaluwarsa'])->format('d/m/Y') }}</strong></div>
+                                <div><span>Kedaluwarsa</span><strong>{{ $itemExpiry?->format('d/m/Y') ?? 'Belum diisi' }}</strong></div>
                             </div>
                         </div>
                         <div class="batch-card-quantity">
@@ -648,7 +654,9 @@
                         </div>
                         <footer class="batch-card-footer">
                             <div class="batch-row-actions">
-                                @if((float) $item['jumlah'] > (float) ($item['jumlah_sisa'] ?? $item['jumlah']))
+                                @if(!$item['receipt_id'])
+                                    <span class="batch-field-help">Batch supplier; edit melalui alur penerimaan Pemilik.</span>
+                                @elseif((float) $item['jumlah'] > (float) ($item['jumlah_sisa'] ?? $item['jumlah']))
                                     <span class="batch-field-help">Batch sudah digunakan pada produksi.</span>
                                 @else
                                     <a href="{{ route('pemilik.batch.edit', $item['id']) }}">Ubah</a>

@@ -362,7 +362,7 @@ html,body,button,input,select,textarea,*{font-family:'Inter',sans-serif!importan
         <span class="menu-icon">▦</span>Dashboard
     </a>
     <div class="section-title">MANAJEMEN USAHA</div>
-    @foreach(['Supplier','Bahan Baku','Pembelian','Penerimaan Bahan','Batch & Kedaluwarsa','Stok Bahan','Produksi','Produk Bakery','Pre-Order','Laporan'] as $i => $item)
+    @foreach(['Supplier','Bahan Baku','Pembelian','Penerimaan Bahan','Batch & Kedaluwarsa','Stok Bahan','Produksi','Produk Bakery','Pre-Order','Riwayat','Laporan'] as $i => $item)
         @php
             $itemRoute = match ($item) {
                 'Supplier' => 'pemilik.supplier.index',
@@ -370,20 +370,29 @@ html,body,button,input,select,textarea,*{font-family:'Inter',sans-serif!importan
                 'Pembelian' => 'pemilik.pembelian.index',
                 'Penerimaan Bahan' => 'pemilik.penerimaan.index',
                 'Batch & Kedaluwarsa' => 'pemilik.batch.index',
-                default => null,
+                'Stok Bahan' => 'pemilik.stok.index',
+                'Produksi' => 'pemilik.produksi.index',
+                'Produk Bakery' => 'pemilik.produk.index',
+                'Pre-Order' => 'pemilik.pesanan.index',
+                'Riwayat' => 'pemilik.riwayat.index',
+                'Laporan' => 'pemilik.laporan.index',
             };
-            $itemActive = $itemRoute && request()->routeIs(
-                match ($item) {
+            $itemActive = request()->routeIs(match ($item) {
                     'Supplier' => 'pemilik.supplier.*',
                     'Bahan Baku' => 'pemilik.bahan-baku.*',
                     'Pembelian' => 'pemilik.pembelian.*',
                     'Penerimaan Bahan' => 'pemilik.penerimaan.*',
-                    default => 'pemilik.batch.*',
-                }
-            );
+                    'Batch & Kedaluwarsa' => 'pemilik.batch.*',
+                    'Stok Bahan' => 'pemilik.stok.*',
+                    'Produksi' => 'pemilik.produksi.*',
+                    'Produk Bakery' => 'pemilik.produk.*',
+                    'Pre-Order' => 'pemilik.pesanan.*',
+                    'Riwayat' => 'pemilik.riwayat.*',
+                    'Laporan' => 'pemilik.laporan.*',
+                });
         @endphp
         <a class="menu-link {{ $itemActive ? 'active' : '' }}"
-           href="{{ $itemRoute ? route($itemRoute) : '#' }}">
+           href="{{ route($itemRoute) }}">
             <span class="menu-icon">{{ sprintf('%02d',$i+1) }}</span>{{ $item }}
         </a>
     @endforeach
