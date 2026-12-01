@@ -1238,6 +1238,11 @@
                         ♙
                         <span>Profil Supplier</span>
                     </a>
+                    
+                    <a class="profile-item" href="{{ route('supplier.password') }}">
+                        ⚙
+                        <span>Ubah Password</span>
+                    </a>
 
                     <form action="{{ route('logout') }}" method="POST">
                         @csrf

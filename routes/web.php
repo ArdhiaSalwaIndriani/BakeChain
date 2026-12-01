@@ -183,10 +183,6 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
         'orderDetail',
     ])->name('customer.orders.show');
 
-    Route::post('/customer/logout', [
-        CustomerAuthController::class,
-        'logout',
-    ])->name('customer.logout');
 });
 
 Route::middleware(['auth', 'role:supplier', \App\Http\Middleware\HandleSupplierErrors::class])
@@ -208,6 +204,8 @@ Route::middleware(['auth', 'role:supplier', \App\Http\Middleware\HandleSupplierE
             ->name('permintaan.batch');
         Route::get('/riwayat', [SupplierController::class, 'riwayat'])->name('riwayat');
         Route::get('/batch', [SupplierController::class, 'batch'])->name('batch');
+        Route::get('/password', [SupplierController::class, 'password'])->name('password');
+        Route::put('/password', [SupplierController::class, 'updatePassword'])->name('password.update');
     });
 
 Route::prefix('admin')

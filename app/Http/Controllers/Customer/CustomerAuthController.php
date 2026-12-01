@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Customer;
 
+use App\Models\PreOrder;
+use App\Models\Produk;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -39,23 +41,27 @@ class CustomerAuthController extends Controller
 
     public function dashboard()
     {
-        abort_unless(
-            Auth::check() && Auth::user()->role === 'customer',
-            403
-        );
+        $customer = Auth::user();
 
-        return view('customer.dashboard');
-    }
+        $orders = PreOrder::where('user_id', $customer->id)
+            ->orderByDesc('id')
+            ->get();
 
-    public function logout(Request $request)
-    {
-        if (Auth::check() && Auth::user()->role === 'customer') {
-            Auth::logout();
+        $totalOrders = $orders->count();
+        $processingOrders = $orders->whereIn('status', ['diproses', 'siap_diambil'])->count();
+        $completedOrders = $orders->where('status', 'selesai')->count();
 
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-        }
+        $totalProducts = Produk::count();
+        $products = Produk::orderBy('nama_produk')->limit(4)->get();
 
-        return redirect()->route('login');
+        return view('customer.dashboard', compact(
+            'customer',
+            'orders',
+            'totalOrders',
+            'processingOrders',
+            'completedOrders',
+            'totalProducts',
+            'products',
+        ));
     }
 }
