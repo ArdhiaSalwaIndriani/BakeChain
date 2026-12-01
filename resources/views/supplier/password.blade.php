@@ -12,16 +12,6 @@
             <h3>Keamanan Akun</h3>
         </div>
 
-        @if ($errors->any())
-            <div class="alert alert-error">
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
         <form action="{{ route('supplier.password.update') }}" method="POST">
             @csrf
             @method('PUT')

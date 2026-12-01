@@ -324,7 +324,7 @@
                     </div>
 
                     <span class="status {{ $statusClass }}">
-                        {{ ucfirst($order->status ?? 'Menunggu') }}
+                        {{ ucfirst(str_replace('_', ' ', $order->status ?? 'menunggu')) }}
                     </span>
                 </div>
 

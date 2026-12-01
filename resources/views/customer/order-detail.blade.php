@@ -275,7 +275,7 @@
                 @endphp
 
                 <span class="status {{ $statusClass }}">
-                    {{ ucfirst($order->status ?? 'Menunggu') }}
+                    {{ ucfirst(str_replace('_', ' ', $order->status ?? 'menunggu')) }}
                 </span>
             </div>
 
@@ -314,7 +314,7 @@
                         @foreach ($order->details as $detail)
                             <tr>
                                 <td>
-                                    {{ $detail->produk->nama_produk ?? 'Produk' }}
+                                    {{ $detail->nama_produk ?: ($detail->produk->nama_produk ?? 'Produk') }}
                                 </td>
 
                                 <td class="number">

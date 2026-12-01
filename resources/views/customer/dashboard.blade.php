@@ -370,7 +370,7 @@
 
                             <td>
                                 <span class="customer-status">
-                                    {{ $order->status }}
+                                    {{ ucfirst(str_replace('_', ' ', $order->status ?? 'menunggu')) }}
                                 </span>
                             </td>
                         </tr>

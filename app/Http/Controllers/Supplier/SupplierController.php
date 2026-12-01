@@ -199,6 +199,34 @@ class SupplierController extends Controller
             ->with('success', 'Profil berhasil diperbarui.');
     }
 
+    public function password(): View
+    {
+        return view('supplier.password');
+    }
+
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'string', 'min:8', 'confirmed', 'different:current_password'],
+        ], [
+            'current_password.required' => 'Password lama wajib diisi.',
+            'current_password.current_password' => 'Password lama tidak sesuai.',
+            'password.required' => 'Password baru wajib diisi.',
+            'password.min' => 'Password baru minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password baru tidak sama.',
+            'password.different' => 'Password baru harus berbeda dari password lama.',
+        ]);
+
+        // Cast 'hashed' di model User otomatis melakukan hashing.
+        $request->user()->update(['password' => $data['password']]);
+        $request->session()->regenerate();
+
+        return redirect()
+            ->route('supplier.profil')
+            ->with('success', 'Password berhasil diperbarui.');
+    }
+
     public function permintaan(Request $request): View|RedirectResponse
     {
         $supplier = $this->currentSupplier();
