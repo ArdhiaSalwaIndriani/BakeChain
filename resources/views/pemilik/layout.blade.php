@@ -461,10 +461,10 @@ html,body,button,input,select,textarea,*{font-family:'Inter',sans-serif!importan
                 aria-expanded="false"
                 aria-controls="profileMenu"
             >
-                <span class="avatar">{{ strtoupper(substr(session('pemilik_nama','Pemilik BakeChain'),0,1)) }}</span>
+                <span class="avatar">{{ strtoupper(substr(session(auth()->user()->name),0,1)) }}</span>
 
                 <span>
-                    <span class="profile-name">{{ session('pemilik_nama','Pemilik BakeChain') }}</span>
+                    <span class="profile-name">{{ session(auth()->user()->name) }}</span>
                     <span class="profile-role">Pemilik UMKM</span>
                 </span>
 
@@ -473,8 +473,8 @@ html,body,button,input,select,textarea,*{font-family:'Inter',sans-serif!importan
 
             <div class="profile-menu" id="profileMenu">
                 <div class="profile-summary">
-                    <strong>{{ session('pemilik_nama','Pemilik BakeChain') }}</strong>
-                    <small>{{ session('pemilik_email','pemilik@bakechain.com') }}</small>
+                    <strong>{{ session(auth()->user()->name) }}</strong>
+                    <small>{{ session(auth()->user()->email) }}</small>
                     <small>Pemilik UMKM</small>
                 </div>
 

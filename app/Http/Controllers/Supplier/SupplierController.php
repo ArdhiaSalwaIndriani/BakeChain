@@ -220,6 +220,7 @@ class SupplierController extends Controller
 
         // Cast 'hashed' di model User otomatis melakukan hashing.
         $request->user()->update(['password' => $data['password']]);
+        Auth::logoutOtherDevices($data['password']);
         $request->session()->regenerate();
 
         return redirect()

@@ -58,8 +58,21 @@ class User extends Authenticatable
         return $this->hasOne(Supplier::class);
     }
 
+    public function dashboardRoute(): string
+    {
+        return self::DASHBOARD_ROUTES[$this->role]
+            ?? abort(403, 'Role akun tidak dikenali.');
+    }
+
     public function roleLabel(): string
     {
         return self::ROLE_LABELS[$this->role] ?? ucfirst((string) $this->role);
     }
+
+    public const DASHBOARD_ROUTES = [
+        self::ROLE_ADMIN => 'admin.dashboard',
+        self::ROLE_PEMILIK => 'pemilik.dashboard',
+        self::ROLE_SUPPLIER => 'supplier.dashboard',
+        self::ROLE_CUSTOMER => 'customer.dashboard',
+    ];
 }

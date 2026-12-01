@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Auth;
 
 class UserController extends Controller
 {
@@ -124,6 +125,9 @@ class UserController extends Controller
         }
 
         $user->update($data);
+        if ($isSelf && isset($data['password'])) {
+            Auth::logoutOtherDevices($data['password']);
+        }
 
         return redirect()
             ->route('admin.users.show', $user)
