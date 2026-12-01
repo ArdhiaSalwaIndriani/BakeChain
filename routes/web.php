@@ -13,13 +13,24 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Auth;
 
 Route::get('/', fn () => redirect()->route('login'));
 
-Route::get('/login', fn () => view('auth.login'))->name('login');
+Route::middleware('guest')->group(function () {
+    Route::get('/login', fn () => view('auth.login'))->name('login');
+    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:6,1');
 
-Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:6,1');
-Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+    Route::get('/customer/register', [CustomerAuthController::class, 'showRegister'])
+        ->name('customer.register');
+    Route::post('/customer/register', [CustomerAuthController::class, 'register'])
+        ->middleware('throttle:5,1')
+        ->name('customer.register.store');
+});
+
+Route::post('/logout', [LoginController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
 
 Route::middleware(['auth', 'role:pemilik'])
     ->prefix('pemilik')
@@ -46,10 +57,6 @@ Route::middleware(['auth', 'role:pemilik'])
             ]);
 
             $user->update(['name' => $data['nama'], 'email' => $data['email']]);
-            $request->session()->put([
-                'pemilik_nama' => $data['nama'],
-                'pemilik_email' => $data['email'],
-            ]);
 
             return back()->with('success', 'Profil berhasil diperbarui.');
         })->name('profil.update');
@@ -68,6 +75,7 @@ Route::middleware(['auth', 'role:pemilik'])
             }
 
             $request->user()->update(['password' => $data['password_baru']]);
+            Auth::logoutOtherDevices($data['password_baru']);
             $request->session()->regenerate();
 
             return back()->with('success', 'Password berhasil diubah.');
@@ -117,16 +125,8 @@ Route::middleware(['auth', 'role:pemilik'])
         Route::get('/laporan', [PemilikOperasionalController::class, 'report'])->name('laporan.index');
     });
 
-Route::get('/customer/register', [
-    CustomerAuthController::class,
-    'showRegister',
-])->name('customer.register');
 
-Route::post('/customer/register', [
-    CustomerAuthController::class,
-    'register',
-])->name('customer.register.store');
-
+    
 Route::middleware(['auth', 'role:customer'])->group(function () {
     Route::get('/customer/dashboard', [
         CustomerAuthController::class,
@@ -185,7 +185,7 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
 
 });
 
-Route::middleware(['auth', 'role:supplier', \App\Http\Middleware\HandleSupplierErrors::class])
+Route::middleware(['auth', 'role:supplier', 'supplier.errors'])
     ->prefix('supplier')
     ->name('supplier.')
     ->group(function () {

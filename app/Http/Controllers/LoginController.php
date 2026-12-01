@@ -10,16 +10,6 @@ use Illuminate\Validation\Rule;
 
 class LoginController extends Controller
 {
-    /**
-     * Halaman tujuan setelah login berhasil, per role.
-     */
-    private const HOME = [
-        User::ROLE_ADMIN => 'admin.dashboard',
-        User::ROLE_PEMILIK => 'pemilik.dashboard',
-        User::ROLE_SUPPLIER => 'supplier.dashboard',
-        User::ROLE_CUSTOMER => 'customer.dashboard',
-    ];
-
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -37,18 +27,9 @@ class LoginController extends Controller
         ])) {
             $request->session()->regenerate();
 
-            if ($role === User::ROLE_PEMILIK) {
-                $this->startPemilikSession($request, Auth::user());
-            } else {
-                $request->session()->forget([
-                    'pemilik_login',
-                    'pemilik_nama',
-                    'pemilik_email',
-                    'pemilik_password_hash',
-                ]);
-            }
+            $request->session()->forget('cart');
 
-            return redirect()->route(self::HOME[$role]);
+            return redirect()->route(Auth::user()->dashboardRoute());
         }
 
         return back()
@@ -66,12 +47,5 @@ class LoginController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('login');
-    }
-
-    private function startPemilikSession(Request $request, User $user): void
-    {
-        $request->session()->put('pemilik_login', true);
-        $request->session()->put('pemilik_nama', $user->name);
-        $request->session()->put('pemilik_email', $user->email);
     }
 }
