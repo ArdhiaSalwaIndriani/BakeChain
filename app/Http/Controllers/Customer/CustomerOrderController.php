@@ -10,6 +10,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use App\Http\Requests\Customer\CartQuantityRequest;
+use App\Http\Requests\Customer\CheckoutRequest;
+
 
 class CustomerOrderController extends Controller
 {
@@ -27,12 +30,8 @@ class CustomerOrderController extends Controller
         return view('customer.cart', compact('cart', 'total'));
     }
 
-    public function addToCart(Request $request, $id)
+    public function addToCart(CartQuantityRequest $request, $id)
     {
-        $request->validate([
-            'jumlah' => 'required|integer|min:1|max:999',
-        ]);
-
         $product = Produk::findOrFail($id);
         $cart = session()->get('cart', []);
         $jumlah = (int) $request->jumlah;
@@ -55,13 +54,8 @@ class CustomerOrderController extends Controller
             ->with('success', 'Produk berhasil ditambahkan ke keranjang.');
     }
 
-    // Mengubah jumlah produk
-    public function updateCart(Request $request, $id)
+    public function updateCart(CartQuantityRequest $request, $id)
     {
-        $request->validate([
-            'jumlah' => 'required|integer|min:1|max:999',
-        ]);
-
         $cart = session()->get('cart', []);
 
         if (!isset($cart[$id])) {
@@ -128,12 +122,8 @@ class CustomerOrderController extends Controller
         return view('customer.checkout', compact('cart', 'total'));
     }
 
-    public function store(Request $request)
+    public function store(CheckoutRequest $request) 
     {
-        $request->validate([
-            'tanggal_pengambilan' => 'required|date|after:today',
-        ]);
-
         $cart = session()->get('cart', []);
 
         if (empty($cart)) {
@@ -238,7 +228,6 @@ class CustomerOrderController extends Controller
 
     public function orderDetail($id)
     {
-        // Customer hanya boleh melihat PO miliknya sendiri.
         $order = PreOrder::where('user_id', Auth::id())
             ->with('details.produk')
             ->findOrFail($id);

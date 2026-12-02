@@ -17,13 +17,16 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use App\Http\Requests\Pemilik\SaveProductRequest;
+use App\Http\Requests\Pemilik\StoreOrderRequest;
+use App\Http\Requests\Pemilik\StoreProductionRequest;
+use App\Http\Requests\Pemilik\UpdateOrderStatusRequest;
 
 class OperasionalController extends Controller
 {
-    private const ORDER_STATUSES = [
+    public const ORDER_STATUSES = [
         'Menunggu Konfirmasi',
         'Diproses',
         'Siap Diambil',
@@ -46,15 +49,9 @@ class OperasionalController extends Controller
         ]);
     }
 
-    public function storeOrder(Request $request): RedirectResponse
+    public function storeOrder(StoreOrderRequest $request): RedirectResponse
     {
-        $data = $request->validate([
-            'pelanggan' => ['required', 'string', 'max:255'],
-            'tanggal' => ['required', 'date', 'after_or_equal:today'],
-            'produk' => ['required', 'string', Rule::exists('produk', 'nama_produk')],
-            'jumlah' => ['required', 'integer', 'min:1', 'max:99999'],
-            'catatan' => ['nullable', 'string', 'max:1000'],
-        ]);
+        $data = $request->validated();
         $product = Produk::where('nama_produk', $data['produk'])->firstOrFail();
 
         DB::transaction(function () use ($data, $product, $request): void {
@@ -105,14 +102,9 @@ class OperasionalController extends Controller
         ]);
     }
 
-    public function storeProduction(Request $request): RedirectResponse
+    public function storeProduction(StoreProductionRequest $request): RedirectResponse
     {
-        $data = $request->validate([
-            'produk_id' => ['required', 'integer', Rule::exists('produk', 'id')],
-            'tanggal' => ['required', 'date', 'before_or_equal:today'],
-            'jumlah' => ['required', 'integer', 'min:1', 'max:999999'],
-            'catatan' => ['nullable', 'string', 'max:1000'],
-        ]);
+        $data = $request->validated();
         $product = Produk::with('resepProduk.bahanBaku')->findOrFail($data['produk_id']);
         $ingredients = $this->productIngredients($product);
 
@@ -218,12 +210,12 @@ class OperasionalController extends Controller
         ]);
     }
 
-    public function storeProduct(Request $request): RedirectResponse
+    public function storeProduct(SaveProductRequest $request): RedirectResponse
     {
         return $this->saveProduct($request);
     }
 
-    public function updateProduct(Request $request, int $id): RedirectResponse
+    public function updateProduct(SaveProductRequest $request, int $id): RedirectResponse
     {
         return $this->saveProduct($request, $id);
     }
@@ -255,11 +247,9 @@ class OperasionalController extends Controller
         ]);
     }
 
-    public function updateOrderStatus(Request $request, string $id): RedirectResponse
+    public function updateOrderStatus(UpdateOrderStatusRequest $request, string $id): RedirectResponse
     {
-        $data = $request->validate([
-            'status' => ['required', Rule::in(self::ORDER_STATUSES)],
-        ]);
+        $data = $request->validated();
         $orderId = str_starts_with($id, 'po-') ? substr($id, 3) : $id;
         $order = PreOrder::findOrFail($orderId);
         $order->update([
@@ -298,22 +288,9 @@ class OperasionalController extends Controller
         ]);
     }
 
-    private function saveProduct(Request $request, ?int $id = null): RedirectResponse
+    private function saveProduct(SaveProductRequest $request, ?int $id = null): RedirectResponse
     {
-        $data = $request->validate([
-            'nama' => ['required', 'string', 'max:100'],
-            'kategori' => ['required', 'string', 'max:100'],
-            'harga' => ['required', 'numeric', 'min:0', 'max:999999999'],
-            'satuan' => ['required', Rule::in(['pcs', 'loyang', 'box', 'pack'])],
-            'bahan' => ['required', 'array', 'min:1'],
-            'bahan.*.material_id' => [
-                'required',
-                'integer',
-                'distinct',
-                Rule::exists('bahan_baku', 'id'),
-            ],
-            'bahan.*.jumlah' => ['required', 'numeric', 'gt:0', 'max:999999'],
-        ]);
+        $data = $request->validated();
 
         $duplicateName = Produk::query()
             ->whereRaw('LOWER(nama_produk) = ?', [Str::lower($data['nama'])])

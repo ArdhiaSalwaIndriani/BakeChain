@@ -13,9 +13,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use App\Http\Requests\Pemilik\BatchRequest;
+use App\Http\Requests\Pemilik\MaterialRequest;
+use App\Http\Requests\Pemilik\PurchaseRequest;
+use App\Http\Requests\Pemilik\ReceiptRequest;
+use App\Http\Requests\Pemilik\SupplierRequest;
 
 class InventoryController extends Controller
 {
@@ -35,22 +39,22 @@ class InventoryController extends Controller
         ]);
     }
 
-    public function storeSupplier(Request $request): RedirectResponse
+    public function storeSupplier(SupplierRequest $request): RedirectResponse
     {
-        Supplier::create($this->validateSupplier($request));
+        Supplier::create($request->toModelData());
 
         return redirect()->route('pemilik.supplier.index')
             ->with('success', 'Supplier berhasil ditambahkan.');
     }
 
-    public function updateSupplier(Request $request, int $id): RedirectResponse
+
+    public function updateSupplier(SupplierRequest $request, int $id): RedirectResponse
     {
-        Supplier::findOrFail($id)->update($this->validateSupplier($request));
+        Supplier::findOrFail($id)->update($request->toModelData());
 
         return redirect()->route('pemilik.supplier.index')
             ->with('success', 'Data supplier berhasil diperbarui.');
     }
-
     public function destroySupplier(int $id): RedirectResponse
     {
         $supplier = Supplier::findOrFail($id);
@@ -87,9 +91,9 @@ class InventoryController extends Controller
         ]);
     }
 
-    public function storeMaterial(Request $request): RedirectResponse
+    public function storeMaterial(MaterialRequest $request): RedirectResponse
     {
-        $data = $this->validateMaterial($request);
+        $data = $request->toModelData();
         $data['stok'] = 0;
         BahanBaku::create($data);
 
@@ -97,18 +101,19 @@ class InventoryController extends Controller
             ->with('success', 'Bahan baku berhasil ditambahkan.');
     }
 
-    public function updateMaterial(Request $request, int $id): RedirectResponse
+    public function updateMaterial(MaterialRequest $request, int $id): RedirectResponse
     {
-        BahanBaku::findOrFail($id)->update($this->validateMaterial($request, $id));
+        BahanBaku::findOrFail($id)->update($request->toModelData());
 
         return redirect()->route('pemilik.bahan-baku.index')
             ->with('success', 'Data bahan baku berhasil diperbarui.');
     }
 
+
     public function destroyMaterial(int $id): RedirectResponse
     {
         $material = BahanBaku::findOrFail($id);
-
+        $this->materialRows();
         if (
             $material->pembelian()->exists()
             || $material->batches()->exists()
@@ -145,13 +150,10 @@ class InventoryController extends Controller
         ]);
     }
 
-    public function storePurchase(Request $request): RedirectResponse
+    public function storePurchase(PurchaseRequest $request): RedirectResponse
     {
-        $data = $this->validatePurchase($request);
+        $data = $request->toModelData();
         $data['kode_pembelian'] = $this->newPurchaseCode();
-        $data['total_estimasi'] = filled($data['harga_per_unit'])
-            ? (float) $data['jumlah'] * (float) $data['harga_per_unit']
-            : null;
         $data['status'] = PembelianBahan::STATUS_DIRENCANAKAN;
         PembelianBahan::create($data);
 
@@ -159,15 +161,11 @@ class InventoryController extends Controller
             ->with('success', 'Rencana pembelian berhasil dicatat.');
     }
 
-    public function updatePurchase(Request $request, int $id): RedirectResponse
+    public function updatePurchase(PurchaseRequest $request, int $id): RedirectResponse
     {
         $purchase = PembelianBahan::findOrFail($id);
         $this->ensurePurchaseEditable($purchase);
-        $data = $this->validatePurchase($request);
-        $data['total_estimasi'] = filled($data['harga_per_unit'])
-            ? (float) $data['jumlah'] * (float) $data['harga_per_unit']
-            : null;
-        $purchase->update($data);
+        $purchase->update($request->toModelData());
 
         return redirect()->route('pemilik.pembelian.index')
             ->with('success', 'Rencana pembelian berhasil diperbarui.');
@@ -201,14 +199,9 @@ class InventoryController extends Controller
         ]);
     }
 
-    public function storeReceipt(Request $request): RedirectResponse
+    public function storeReceipt(ReceiptRequest $request): RedirectResponse
     {
-        $data = $request->validate([
-            'purchase_id' => ['required', 'integer', Rule::exists('pembelian_bahan', 'id')],
-            'tanggal' => ['required', 'date'],
-            'jumlah' => ['required', 'numeric', 'gt:0', 'max:999999'],
-            'catatan' => ['nullable', 'string', 'max:1000'],
-        ]);
+        $data = $request->validated();
 
         DB::transaction(function () use ($data): void {
             $purchase = PembelianBahan::query()->lockForUpdate()->findOrFail($data['purchase_id']);
@@ -234,15 +227,10 @@ class InventoryController extends Controller
             ->with('success', 'Penerimaan bahan berhasil dicatat.');
     }
 
-    public function updateReceipt(Request $request, int $id): RedirectResponse
+    public function updateReceipt(ReceiptRequest $request, int $id): RedirectResponse
     {
         $receipt = PenerimaanBahan::with('pembelian')->findOrFail($id);
-        $data = $request->validate([
-            'purchase_id' => ['required', 'integer', Rule::exists('pembelian_bahan', 'id')],
-            'tanggal' => ['required', 'date'],
-            'jumlah' => ['required', 'numeric', 'gt:0', 'max:999999'],
-            'catatan' => ['nullable', 'string', 'max:1000'],
-        ]);
+    $data = $request->validated();
 
         DB::transaction(function () use ($data, $receipt): void {
             $purchase = PembelianBahan::query()->lockForUpdate()->findOrFail($data['purchase_id']);
@@ -349,9 +337,9 @@ class InventoryController extends Controller
         ]);
     }
 
-    public function storeBatch(Request $request): RedirectResponse
+    public function storeBatch(BatchRequest $request): RedirectResponse
     {
-        $data = $this->validateBatch($request);
+        $data = $request->validated();
 
         DB::transaction(function () use ($data): void {
             $receipt = PenerimaanBahan::with('pembelian.bahanBaku')
@@ -387,11 +375,11 @@ class InventoryController extends Controller
             ->with('success', 'Batch bahan berhasil ditambahkan.');
     }
 
-    public function updateBatch(Request $request, int $id): RedirectResponse
+    public function updateBatch(BatchRequest $request, int $id): RedirectResponse
     {
         $batch = BatchBahan::with(['penerimaan.pembelian'])->findOrFail($id);
         $this->ensureBatchUnused($batch);
-        $data = $this->validateBatch($request, $batch->id);
+        $data = $request->validated();
 
         DB::transaction(function () use ($data, $batch): void {
             $receipt = PenerimaanBahan::with('pembelian.bahanBaku')
@@ -446,105 +434,6 @@ class InventoryController extends Controller
 
         return redirect()->route('pemilik.batch.index')
             ->with('success', 'Batch bahan berhasil dihapus.');
-    }
-
-    private function validateSupplier(Request $request): array
-    {
-        $data = $request->validate([
-            'nama' => ['required', 'string', 'max:255'],
-            'kontak' => ['nullable', 'string', 'max:255'],
-            'telepon' => ['nullable', 'string', 'max:30'],
-            'email' => ['nullable', 'email', 'max:255'],
-            'alamat' => ['nullable', 'string', 'max:1000'],
-        ]);
-
-        return [
-            'nama_supplier' => $data['nama'],
-            'kontak' => $data['kontak'] ?? null,
-            'telepon' => $data['telepon'] ?? null,
-            'email' => $data['email'] ?? null,
-            'alamat' => $data['alamat'] ?? null,
-        ];
-    }
-
-    private function validateMaterial(Request $request, ?int $id = null): array
-    {
-        $data = $request->validate([
-            'nama' => [
-                'required',
-                'string',
-                'max:255',
-                Rule::unique('bahan_baku', 'nama_bahan')->ignore($id),
-            ],
-            'kategori' => ['required', 'string', 'max:100'],
-            'satuan' => ['required', 'string', 'max:50'],
-            'stok_minimum' => ['required', 'numeric', 'min:0', 'max:999999'],
-            'catatan' => ['nullable', 'string', 'max:1000'],
-        ]);
-
-        return [
-            'nama_bahan' => $data['nama'],
-            'kategori' => $data['kategori'],
-            'satuan' => $data['satuan'],
-            'stok_minimum' => $data['stok_minimum'],
-            'catatan' => $data['catatan'] ?? null,
-        ];
-    }
-
-    private function validatePurchase(Request $request): array
-    {
-        $data = $request->validate([
-            'supplier_id' => ['required', 'integer', Rule::exists('suppliers', 'id')],
-            'material_id' => ['required', 'integer', Rule::exists('bahan_baku', 'id')],
-            'tanggal' => ['required', 'date'],
-            'jumlah' => ['required', 'numeric', 'gt:0', 'max:999999'],
-            'harga_per_unit' => ['nullable', 'numeric', 'min:0', 'max:999999999'],
-            'catatan' => ['nullable', 'string', 'max:1000'],
-        ]);
-
-        return [
-            'supplier_id' => $data['supplier_id'],
-            'bahan_baku_id' => $data['material_id'],
-            'tanggal_pesan' => $data['tanggal'],
-            'jumlah' => $data['jumlah'],
-            'harga_per_unit' => $data['harga_per_unit'] ?? 0,
-            'catatan' => $data['catatan'] ?? null,
-        ];
-    }
-
-    private function validateBatch(Request $request, ?int $batchId = null): array
-    {
-        $data = $request->validate([
-            'receipt_id' => ['required', 'integer', Rule::exists('penerimaan_bahan', 'id')],
-            'kode_batch' => ['required', 'string', 'max:100'],
-            'jumlah' => ['required', 'numeric', 'gt:0', 'max:999999'],
-            'tanggal_kedaluwarsa' => ['required', 'date'],
-            'catatan' => ['nullable', 'string', 'max:1000'],
-        ]);
-
-        $receipt = PenerimaanBahan::findOrFail($data['receipt_id']);
-        $supplierId = $receipt->pembelian_bahan_id
-            ? PembelianBahan::whereKey($receipt->pembelian_bahan_id)->value('supplier_id')
-            : null;
-        $duplicateCode = BatchBahan::query()
-            ->where('supplier_id', $supplierId)
-            ->where('kode_batch', $data['kode_batch'])
-            ->when($batchId, fn ($query) => $query->where('id', '<>', $batchId))
-            ->exists();
-
-        if ($duplicateCode) {
-            throw ValidationException::withMessages([
-                'kode_batch' => 'Kode batch sudah digunakan oleh supplier tersebut.',
-            ]);
-        }
-
-        $request->validate([
-            'tanggal_kedaluwarsa' => ['after_or_equal:'.$receipt->tanggal_terima],
-        ], [
-            'tanggal_kedaluwarsa.after_or_equal' => 'Tanggal kedaluwarsa harus setelah tanggal penerimaan.',
-        ]);
-
-        return $data;
     }
 
     private function ensurePurchaseEditable(PembelianBahan $purchase): void

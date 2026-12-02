@@ -352,6 +352,10 @@
         <div class="materials-notice">{{ session('success') }}</div>
     @endif
 
+    @error('material')
+        <div class="materials-notice" style="background:#fff5f5;border-left-color:#B60000;color:#8C0000">{{ $message }}</div>
+    @enderror
+
     @php
         $categoryCount = count(array_unique(array_column($materials, 'kategori')));
         $unitCount = count(array_unique(array_column($materials, 'satuan')));
@@ -364,7 +368,7 @@
             <div class="materials-summary-item"><strong>{{ $unitCount }}</strong><span>Satuan digunakan</span></div>
         </div>
 
-        <details class="materials-form" @if($material) open @endif>
+        <details class="materials-form" @if($material || $errors->any()) open @endif>
             <summary>{{ $material ? 'Ubah data bahan baku' : 'Tambah bahan baku' }}</summary>
             <div class="materials-form-body">
                 <form action="{{ $material ? route('pemilik.bahan-baku.update', $material['id']) : route('pemilik.bahan-baku.store') }}" method="POST">

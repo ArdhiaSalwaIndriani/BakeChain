@@ -447,6 +447,7 @@
                                 maxlength="255"
                                 autocomplete="tel"
                                 placeholder="Masukkan nomor telepon aktif"
+                                required
                             >
 
                             @error('kontak')
