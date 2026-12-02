@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Requests\Admin\StoreUserRequest;
+use App\Http\Requests\Admin\UpdateUserRequest;
 
 class UserController extends Controller
 {
@@ -63,16 +65,9 @@ class UserController extends Controller
         return view('admin.users.create');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreUserRequest $request): RedirectResponse
     {
-        $data = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email',
-            'role' => ['required', Rule::in(User::ROLES)],
-            'password' => 'required|string|min:8|confirmed',
-        ], $this->messages());
-
-        $user = User::create($data);
+        $user = User::create($request->validated());
 
         return redirect()
             ->route('admin.users.index')
@@ -97,24 +92,10 @@ class UserController extends Controller
         return view('admin.users.edit', compact('user'));
     }
 
-    public function update(Request $request, User $user): RedirectResponse
+    public function update(UpdateUserRequest $request, User $user): RedirectResponse
     {
+        $data = $request->validated();
         $isSelf = $user->is($request->user());
-
-        $rules = [
-            'name' => 'required|string|max:255',
-            'email' => [
-                'required', 'email', 'max:255',
-                Rule::unique('users', 'email')->ignore($user->id),
-            ],
-            'password' => 'nullable|string|min:8|confirmed',
-        ];
-
-        if (! $isSelf) {
-            $rules['role'] = ['required', Rule::in(User::ROLES)];
-        }
-
-        $data = $request->validate($rules, $this->messages());
 
         if ($isSelf) {
             $data['role'] = $user->role;
@@ -125,6 +106,7 @@ class UserController extends Controller
         }
 
         $user->update($data);
+
         if ($isSelf && isset($data['password'])) {
             Auth::logoutOtherDevices($data['password']);
         }
@@ -138,7 +120,7 @@ class UserController extends Controller
     {
         $data = $request->validate([
             'role' => ['required', Rule::in(User::ROLES)],
-        ], $this->messages());
+        ]);
 
         if ($user->is($request->user())) {
             return back()->with('error', 'Kamu tidak dapat mengubah role akunmu sendiri.');
@@ -191,20 +173,4 @@ class UserController extends Controller
             && User::where('role', User::ROLE_ADMIN)->count() <= 1;
     }
 
-    private function messages(): array
-    {
-        return [
-            'name.required' => 'Nama lengkap wajib diisi.',
-            'name.max' => 'Nama maksimal 255 karakter.',
-            'email.required' => 'Email wajib diisi.',
-            'email.email' => 'Format email tidak valid.',
-            'email.max' => 'Email maksimal 255 karakter.',
-            'email.unique' => 'Email sudah digunakan oleh pengguna lain.',
-            'role.required' => 'Role wajib dipilih.',
-            'role.in' => 'Role yang dipilih tidak valid.',
-            'password.required' => 'Password wajib diisi.',
-            'password.min' => 'Password minimal 8 karakter.',
-            'password.confirmed' => 'Konfirmasi password tidak sama.',
-        ];
-    }
 }

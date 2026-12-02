@@ -1,4 +1,4 @@
-@extends('pemilik.layout')
+<details class="supplier-form-panel"@extends('pemilik.layout')
 
 @section('title', 'Supplier')
 @section('heading', 'Kelola Supplier')
@@ -345,8 +345,12 @@
     @if(session('success'))
         <div class="supplier-notice">{{ session('success') }}</div>
     @endif
+    
+    @error('supplier')
+        <div class="supplier-notice" style="background:#fff5f5;border-left-color:#B60000;color:#8C0000">{{ $message }}</div>
+    @enderror
 
-    <details class="supplier-form-panel" @if($supplier) open @endif>
+    <details class="supplier-form-panel" @if($supplier || $errors->any()) open @endif>
         <summary>{{ $supplier ? 'Ubah data supplier' : 'Tambah supplier baru' }}</summary>
         <div class="supplier-form-body">
                 <form action="{{ $supplier ? route('pemilik.supplier.update', $supplier['id']) : route('pemilik.supplier.store') }}" method="POST">

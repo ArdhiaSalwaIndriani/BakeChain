@@ -13,6 +13,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use App\Http\Requests\Account\UpdatePasswordRequest;
+use App\Http\Requests\Supplier\StoreBatchRequest;
+use App\Http\Requests\Supplier\UpdateProfileRequest;
+use App\Http\Requests\Supplier\UpdateStatusRequest;
 
 class SupplierController extends Controller
 {
@@ -110,7 +114,7 @@ class SupplierController extends Controller
         ]);
     }
 
-    public function updateProfil(Request $request): RedirectResponse
+    public function updateProfil(UpdateProfileRequest $request): RedirectResponse
     {
         $user = Auth::user();
         $supplier = $this->currentSupplier();
@@ -119,29 +123,7 @@ class SupplierController extends Controller
             return $this->redirectUnlinked();
         }
 
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => [
-                'required',
-                'string',
-                'email',
-                'max:255',
-                Rule::unique('users', 'email')->ignore($user->id),
-            ],
-            'nama_supplier' => ['required', 'string', 'max:255'],
-            'kontak' => ['required', 'string', 'max:255'],
-            'alamat' => ['required', 'string', 'max:1000'],
-            'profile_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-        ], [
-            'name.required' => 'Nama akun wajib diisi.',
-            'email.required' => 'Email wajib diisi.',
-            'email.email' => 'Format email tidak valid.',
-            'email.unique' => 'Email sudah digunakan akun lain.',
-            'nama_supplier.required' => 'Nama supplier wajib diisi.',
-            'profile_photo.image' => 'File foto harus berupa gambar.',
-            'profile_photo.mimes' => 'Foto harus berformat JPG, JPEG, PNG, atau WEBP.',
-            'profile_photo.max' => 'Ukuran foto maksimal 2 MB.',
-        ]);
+        $data = $request->validated();
 
         $fotoLama = $user->profile_photo_path ?? null;
         $fotoBaru = null;
@@ -204,23 +186,11 @@ class SupplierController extends Controller
         return view('supplier.password');
     }
 
-    public function updatePassword(Request $request): RedirectResponse
+    public function updatePassword(UpdatePasswordRequest $request): RedirectResponse
     {
-        $data = $request->validate([
-            'current_password' => ['required', 'current_password'],
-            'password' => ['required', 'string', 'min:8', 'confirmed', 'different:current_password'],
-        ], [
-            'current_password.required' => 'Password lama wajib diisi.',
-            'current_password.current_password' => 'Password lama tidak sesuai.',
-            'password.required' => 'Password baru wajib diisi.',
-            'password.min' => 'Password baru minimal 8 karakter.',
-            'password.confirmed' => 'Konfirmasi password baru tidak sama.',
-            'password.different' => 'Password baru harus berbeda dari password lama.',
-        ]);
-
-        // Cast 'hashed' di model User otomatis melakukan hashing.
-        $request->user()->update(['password' => $data['password']]);
-        Auth::logoutOtherDevices($data['password']);
+        $password = $request->validated('password');
+        $request->user()->update(['password' => $password]);
+        Auth::logoutOtherDevices($password);
         $request->session()->regenerate();
 
         return redirect()
@@ -293,7 +263,7 @@ class SupplierController extends Controller
         ]);
     }
 
-    public function updateStatus(Request $request, int $id): RedirectResponse
+    public function updateStatus(UpdateStatusRequest $request, int $id): RedirectResponse
     {
         $supplier = $this->currentSupplier();
 
@@ -301,10 +271,7 @@ class SupplierController extends Controller
             return $this->redirectUnlinked();
         }
 
-        $data = $request->validate([
-            'status' => ['required', Rule::in([self::STATUS_DIPROSES, self::STATUS_DIKIRIM])],
-            'catatan_pengiriman' => ['nullable', 'string', 'max:255'],
-        ]);
+        $data = $request->validated();
 
         $pembelian = $this->findPurchase($supplier->id, $id);
         $berikutnya = self::NEXT_STATUS[$pembelian->status] ?? null;
@@ -364,7 +331,7 @@ class SupplierController extends Controller
             ->with('success', 'Status pesanan berhasil diperbarui menjadi '.ucfirst($berikutnya).'.');
     }
 
-    public function storeBatch(Request $request, int $id): RedirectResponse
+    public function storeBatch(StoreBatchRequest $request, int $id): RedirectResponse
     {
         $supplier = $this->currentSupplier();
 
@@ -380,16 +347,7 @@ class SupplierController extends Controller
             ]);
         }
 
-        $data = $request->validate([
-            'kode_batch' => [
-                'required',
-                'string',
-                'max:100',
-                Rule::unique('batch_bahan', 'kode_batch')->where('supplier_id', $supplier->id),
-            ],
-            'jumlah' => ['required', 'numeric', 'gt:0', 'max:999999'],
-            'tanggal_kadaluarsa' => ['required', 'date', 'after:today'],
-        ]);
+        $data = $request->validated();
 
         $sudahDibatch = (float) DB::table('batch_bahan')
             ->where('pembelian_bahan_id', $pembelian->id)

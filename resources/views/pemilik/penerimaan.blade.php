@@ -384,6 +384,10 @@
         <div class="receiving-notice">{{ session('success') }}</div>
     @endif
 
+    @error('receipt')
+        <div class="receiving-warning">{{ $message }}</div>
+    @enderror
+
     @if(!$receipt && count($purchases) === 0)
         <div class="receiving-warning">
             Belum ada rencana pembelian. Buat rencana terlebih dahulu di
@@ -425,7 +429,7 @@
         <div class="receiving-empty-queue">Belum ada rencana untuk ditampilkan.</div>
     @endif
 
-    <details class="receiving-panel receiving-form" @if($receipt) open @endif>
+    <details class="receiving-panel receiving-form" @if($receipt || $errors->any()) open @endif>
         <summary>{{ $receipt ? 'Ubah data penerimaan' : 'Catat bahan yang diterima' }}</summary>
         <div class="receiving-form-body">
                 <form action="{{ $receipt ? route('pemilik.penerimaan.update', $receipt['id']) : route('pemilik.penerimaan.store') }}" method="POST">
