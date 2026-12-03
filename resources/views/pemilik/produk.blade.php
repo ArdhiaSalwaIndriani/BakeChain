@@ -159,7 +159,7 @@
         </div>
         <div class="owner-ops-field">
             <label>Jumlah per produk</label>
-            <input name="bahan[__INDEX__][jumlah]" type="number" min="0.001" max="999999" step="0.001" required>
+            <input name="bahan[__INDEX__][jumlah]" type="number" min="1" max="999999" step="1" required>
         </div>
         <button class="owner-ops-button owner-ops-button-secondary remove-ingredient" type="button">Hapus</button>
     </div>
