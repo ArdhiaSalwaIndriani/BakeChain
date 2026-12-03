@@ -165,7 +165,6 @@ class OperasionalController extends Controller
             ]);
 
             foreach ($allocations as $allocation) {
-                /** @var BatchBahan $batch */
                 $batch = $allocation['batch'];
                 $remaining = round(
                     (float) ($batch->jumlah_sisa ?? $batch->jumlah) - $allocation['jumlah'],

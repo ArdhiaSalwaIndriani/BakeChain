@@ -8,7 +8,6 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use App\Http\Requests\Customer\RegisterCustomerRequest;
 
 class CustomerAuthController extends Controller
@@ -25,8 +24,8 @@ class CustomerAuthController extends Controller
         $user = User::create([
             'name' => $data['name'],
             'email' => $data['email'],
-            'password' => Hash::make($data['password']),
-            'role' => 'customer',
+            'password' => $data['password'],
+            'role' => User::ROLE_CUSTOMER,
         ]);
 
         Auth::login($user);

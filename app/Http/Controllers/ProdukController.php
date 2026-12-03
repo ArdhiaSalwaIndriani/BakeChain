@@ -13,7 +13,6 @@ class ProdukController extends Controller
         return view('customer.products', compact('products'));
     }
 
-    // Menampilkan detail produk
     public function show($id)
     {
         $product = Produk::findOrFail($id);

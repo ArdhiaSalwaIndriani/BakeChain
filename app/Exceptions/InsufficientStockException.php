@@ -14,7 +14,6 @@ class InsufficientStockException extends RuntimeException
         parent::__construct("Stok {$materialName} yang belum kedaluwarsa tidak mencukupi.");
     }
 
-    /** Laravel memanggil method ini otomatis saat exception tidak tertangkap. */
     public function render(Request $request): RedirectResponse|JsonResponse
     {
         if ($request->expectsJson()) {

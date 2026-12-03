@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use App\Models\Supplier;
 
 class SupplierDemoSeeder extends Seeder
 {
@@ -13,27 +14,23 @@ class SupplierDemoSeeder extends Seeder
     {
         $now = now();
 
-        $user = User::firstOrCreate(
+       $user = User::firstOrCreate(
             ['email' => 'supplier@bakechain.com'],
             [
                 'name' => 'Supplier Tepung Makmur',
-                'password' => Hash::make('supplier12345'),
+                'password' => 'supplier12345',
                 'role' => User::ROLE_SUPPLIER,
             ]
         );
 
-        $supplierId = DB::table('suppliers')->where('user_id', $user->id)->value('id');
-
-        if ($supplierId === null) {
-            $supplierId = DB::table('suppliers')->insertGetId([
-                'user_id' => $user->id,
+        $supplierId = Supplier::firstOrCreate(
+            ['user_id' => $user->id],
+            [
                 'nama_supplier' => 'CV Tepung Makmur',
                 'kontak' => '0812-3456-7890',
                 'alamat' => 'Jl. Raya Bandar Lampung No. 12, Lampung',
-                'created_at' => $now,
-                'updated_at' => $now,
-            ]);
-        }
+            ]
+        )->id;
 
         $bahan = [];
         foreach ([

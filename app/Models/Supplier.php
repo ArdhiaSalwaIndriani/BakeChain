@@ -19,6 +19,15 @@ class Supplier extends Model
         'alamat',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'kontak' => 'encrypted',
+            'telepon' => 'encrypted',
+            'alamat' => 'encrypted',
+        ];
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

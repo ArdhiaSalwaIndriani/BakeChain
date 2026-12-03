@@ -18,6 +18,7 @@ use App\Http\Requests\Supplier\StoreBatchRequest;
 use App\Http\Requests\Supplier\UpdateProfileRequest;
 use App\Http\Requests\Supplier\UpdateStatusRequest;
 use Illuminate\Support\Facades\Gate;
+use App\Models\Supplier;
 
 class SupplierController extends Controller
 {
@@ -149,14 +150,11 @@ class SupplierController extends Controller
                     ->where('id', $user->id)
                     ->update($updateUser);
 
-                DB::table('suppliers')
-                    ->where('id', $supplier->id)
-                    ->update([
-                        'nama_supplier' => $data['nama_supplier'],
-                        'kontak' => $data['kontak'],
-                        'alamat' => $data['alamat'],
-                        'updated_at' => now(),
-                    ]);
+                $supplier->update([
+                    'nama_supplier' => $data['nama_supplier'],
+                    'kontak' => $data['kontak'],
+                    'alamat' => $data['alamat'],
+                ]);
             });
         } catch (\Throwable $exception) {
             if ($fotoBaru) {
@@ -444,11 +442,9 @@ class SupplierController extends Controller
         ]);
     }
 
-    private function currentSupplier(): ?object
+    private function currentSupplier(): ?Supplier
     {
-        return DB::table('suppliers')
-            ->where('user_id', Auth::id())
-            ->first();
+        return Supplier::where('user_id', Auth::id())->first();
     }
 
     private function purchaseQuery(int $supplierId)

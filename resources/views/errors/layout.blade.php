@@ -1,5 +1,4 @@
 @php
-    // Dibungkus rescue(): halaman error tidak boleh ikut error (misalnya sesi belum aktif).
     $user = rescue(fn () => auth()->user(), null, false);
 
     $homeUrl = $user
