@@ -42,6 +42,11 @@ class LoginController extends Controller
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+        
+        if ($request->boolean('idle')) {
+            return redirect()->route('login')
+                ->withErrors(['email' => 'Sesi berakhir karena tidak ada aktivitas.']);
+        }
 
         return redirect()->route('login');
     }

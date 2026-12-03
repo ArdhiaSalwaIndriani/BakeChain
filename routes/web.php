@@ -14,6 +14,10 @@ use App\Http\Controllers\Pemilik\AccountController as PemilikAccountController;
 
 Route::get('/', fn () => redirect()->route('login'));
 
+Route::get('/session/ping', fn () => response()->noContent())
+    ->middleware('auth')
+    ->name('session.ping');
+
 Route::middleware('guest')->group(function () {
     Route::get('/login', fn () => view('auth.login'))->name('login');
     Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:6,1');

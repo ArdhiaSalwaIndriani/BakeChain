@@ -313,7 +313,7 @@
             });
         });
     </script>
-
+    @include('partials.idle-timer')
     @stack('scripts')
 </body>
 </html>

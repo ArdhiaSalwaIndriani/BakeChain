@@ -475,8 +475,8 @@ html,body,button,input,select,textarea,*{font-family:'Inter',sans-serif!importan
 
             <div class="profile-menu" id="profileMenu">
                 <div class="profile-summary">
-                    <strong>{{ session(auth()->user()->name) }}</strong>
-                    <small>{{ session(auth()->user()->email) }}</small>
+                    <strong>{{ auth()->user()->name }}</strong>
+                    <small>{{ auth()->user()->email) }}</small>
                     <small>Pemilik UMKM</small>
                 </div>
 
@@ -675,5 +675,6 @@ document.addEventListener('DOMContentLoaded', function () {
 <script>
 document.addEventListener('DOMContentLoaded',function(){const toggle=document.querySelector('.mobile-menu-toggle');const overlay=document.querySelector('[data-sidebar-close]');const sidebar=document.querySelector('.sidebar');function closeMenu(){document.body.classList.remove('sidebar-open');if(toggle)toggle.setAttribute('aria-expanded','false')}if(toggle){toggle.addEventListener('click',function(){const open=document.body.classList.toggle('sidebar-open');toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'×':'☰'})}if(overlay)overlay.addEventListener('click',closeMenu);document.addEventListener('keydown',function(e){if(e.key==='Escape')closeMenu()});if(sidebar)sidebar.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){if(window.innerWidth<=700)closeMenu()})});window.addEventListener('resize',function(){if(window.innerWidth>700)closeMenu()})});
 </script>
+@include('partials.idle-timer')
 </body>
 </html>

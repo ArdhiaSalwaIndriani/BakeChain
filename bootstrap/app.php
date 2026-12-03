@@ -34,7 +34,10 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->authenticateSessions();
 
-        $middleware->web(append: [LogUserActivity::class]);
+        $middleware->web(append: [
+            \App\Http\Middleware\IdleTimeout::class,
+            LogUserActivity::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

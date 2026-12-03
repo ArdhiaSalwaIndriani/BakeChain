@@ -1291,11 +1291,12 @@
         <section class="content">
             @if (session('success'))
                 <div class="alert alert-success">
-                    {{ session('success') }}
+                    @if (session('success'))
+                        <div class="alert alert-success">{{ session('success') }}</div>
+                    @endif
+
                     @if (session('error'))
-                        <div class="alert alert-error">
-                            {{ session('error') }}
-                        </div>
+                        <div class="alert alert-error">{{ session('error') }}</div>
                     @endif
                 </div>
             @endif
@@ -1394,7 +1395,7 @@
             });
         });
     </script>
-
+    @include('partials.idle-timer')
     @stack('scripts')
 </body>
 </html>

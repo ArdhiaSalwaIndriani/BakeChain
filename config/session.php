@@ -3,6 +3,7 @@
 use Illuminate\Support\Str;
 
 return [
+    'idle_timeout' => (int) env('SESSION_IDLE_TIMEOUT', 15),
 
     /*
     |--------------------------------------------------------------------------
