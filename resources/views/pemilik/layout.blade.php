@@ -461,10 +461,12 @@ html,body,button,input,select,textarea,*{font-family:'Inter',sans-serif!importan
                 aria-expanded="false"
                 aria-controls="profileMenu"
             >
-                <span class="avatar">{{ strtoupper(substr(session(auth()->user()->name),0,1)) }}</span>
+                <span class="avatar">
+                     {{ strtoupper(substr(auth()->user()->name ?? 'P', 0, 1)) }}
+                </span>
 
                 <span>
-                    <span class="profile-name">{{ session(auth()->user()->name) }}</span>
+                    <span class="profile-name">{{ auth()->user()->name }}</span>
                     <span class="profile-role">Pemilik UMKM</span>
                 </span>
 
