@@ -24,6 +24,7 @@ use App\Http\Requests\Pemilik\StoreOrderRequest;
 use App\Http\Requests\Pemilik\StoreProductionRequest;
 use App\Http\Requests\Pemilik\UpdateOrderStatusRequest;
 use Illuminate\Support\Facades\Gate;
+use App\Exceptions\InsufficientStockException;
 
 class OperasionalController extends Controller
 {
@@ -152,9 +153,7 @@ class OperasionalController extends Controller
                 }
 
                 if ($remaining > 0) {
-                    throw ValidationException::withMessages([
-                        'stok' => 'Stok '.$ingredient['material_nama'].' yang belum kedaluwarsa tidak mencukupi.',
-                    ]);
+                    throw new InsufficientStockException($ingredient['material_nama']);
                 }
             }
 

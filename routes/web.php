@@ -145,7 +145,7 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
 
 });
 
-Route::middleware(['auth', 'role:supplier', 'supplier.errors'])
+Route::middleware(['auth', 'role:supplier'])
     ->prefix('supplier')
     ->name('supplier.')
     ->group(function () {
