@@ -23,6 +23,7 @@ use App\Http\Requests\Pemilik\SaveProductRequest;
 use App\Http\Requests\Pemilik\StoreOrderRequest;
 use App\Http\Requests\Pemilik\StoreProductionRequest;
 use App\Http\Requests\Pemilik\UpdateOrderStatusRequest;
+use Illuminate\Support\Facades\Gate;
 
 class OperasionalController extends Controller
 {
@@ -52,6 +53,7 @@ class OperasionalController extends Controller
     public function storeOrder(StoreOrderRequest $request): RedirectResponse
     {
         $data = $request->validated();
+        $this->authorize('create', PreOrder::class);
         $product = Produk::where('nama_produk', $data['produk'])->firstOrFail();
 
         DB::transaction(function () use ($data, $product, $request): void {
@@ -252,6 +254,15 @@ class OperasionalController extends Controller
         $data = $request->validated();
         $orderId = str_starts_with($id, 'po-') ? substr($id, 3) : $id;
         $order = PreOrder::findOrFail($orderId);
+
+        $response = Gate::inspect('updateStatus', $order);
+
+        if ($response->denied()) {
+            return back()->withErrors([
+                'status' => $response->message() ?? 'Aksi ini tidak diizinkan.',
+            ]);
+        }
+
         $order->update([
             'status' => match ($data['status']) {
                 'Diproses' => 'diproses',

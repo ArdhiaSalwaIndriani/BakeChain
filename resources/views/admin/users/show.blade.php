@@ -68,7 +68,7 @@
             @method('DELETE')
             <button type="submit"
                     class="btn btn-danger"
-                    @disabled($isSelf)
+                    @disabled(! auth()->user()->can('delete', $user))
                     @if ($isSelf) title="Kamu tidak bisa menghapus akunmu sendiri" @endif>
                 Hapus Pengguna
             </button>

@@ -314,6 +314,7 @@ class InventoryController extends Controller
     public function editBatch(int $id): View
     {
         $batch = BatchBahan::with(['bahanBaku', 'supplier'])->findOrFail($id);
+        $this->authorize('update', $batch);
         $batches = $this->batchRows();
         $today = Carbon::today();
         $soonDate = $today->copy()->addDays(30);
@@ -378,6 +379,7 @@ class InventoryController extends Controller
     public function updateBatch(BatchRequest $request, int $id): RedirectResponse
     {
         $batch = BatchBahan::with(['penerimaan.pembelian'])->findOrFail($id);
+        $this->authorize('update', $batch);
         $this->ensureBatchUnused($batch);
         $data = $request->validated();
 
@@ -425,6 +427,7 @@ class InventoryController extends Controller
     public function destroyBatch(int $id): RedirectResponse
     {
         $batch = BatchBahan::with('bahanBaku')->findOrFail($id);
+        $this->authorize('delete', $batch);
         $this->ensureBatchUnused($batch);
 
         DB::transaction(function () use ($batch): void {

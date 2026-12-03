@@ -124,6 +124,7 @@ class CustomerOrderController extends Controller
 
     public function store(CheckoutRequest $request) 
     {
+        $this->authorize('create', PreOrder::class);
         $cart = session()->get('cart', []);
 
         if (empty($cart)) {
@@ -212,6 +213,8 @@ class CustomerOrderController extends Controller
 
     public function orders()
     {
+        $this->authorize('viewAny', PreOrder::class);
+
         $orders = PreOrder::where('user_id', Auth::id())
             ->with('details')
             ->orderByDesc('created_at')
@@ -219,6 +222,7 @@ class CustomerOrderController extends Controller
 
         return view('customer.orders', compact('orders'));
     }
+
 
     /*
     |--------------------------------------------------------------------------
@@ -228,9 +232,9 @@ class CustomerOrderController extends Controller
 
     public function orderDetail($id)
     {
-        $order = PreOrder::where('user_id', Auth::id())
-            ->with('details.produk')
-            ->findOrFail($id);
+        $order = PreOrder::with('details.produk')->findOrFail($id);
+
+        $this->authorize('view', $order);
 
         return view('customer.order-detail', compact('order'));
     }
