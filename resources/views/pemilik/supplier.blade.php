@@ -1,4 +1,4 @@
-<details class="supplier-form-panel"@extends('pemilik.layout')
+@extends('pemilik.layout')
 
 @section('title', 'Supplier')
 @section('heading', 'Kelola Supplier')
