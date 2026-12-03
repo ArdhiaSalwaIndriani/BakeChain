@@ -36,15 +36,6 @@
         <dt>Role</dt>
         <dd>{{ $user->roleLabel() }}</dd>
 
-        <dt>Verifikasi Email</dt>
-        <dd>
-            @if ($user->email_verified_at)
-                Terverifikasi · {{ $fmt($user->email_verified_at) }}
-            @else
-                Belum diverifikasi
-            @endif
-        </dd>
-
         <dt>Terdaftar Pada</dt>
         <dd>{{ $fmt($user->created_at) }}</dd>
 
