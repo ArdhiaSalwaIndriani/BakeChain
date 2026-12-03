@@ -235,7 +235,32 @@
                 </p>
 
                 <a href="{{ route('customer.cart') }}" class="button">
-                    Lihat Keranjang
+                    <form action="{{ route('customer.cart.add', $product->id) }}" method="POST">
+                        @csrf
+
+                        <label for="jumlah" style="display:block;margin-bottom:8px;font-size:14px;font-weight:700;">
+                            Jumlah
+                        </label>
+
+                        <input
+                            id="jumlah"
+                            name="jumlah"
+                            type="number"
+                            min="1"
+                            max="999"
+                            value="{{ old('jumlah', 1) }}"
+                            required
+                            style="width:100%;padding:12px;margin-bottom:6px;border:1px solid #e7e5e4;border-radius:8px;"
+                        >
+
+                        @error('jumlah')
+                            <p style="margin-bottom:10px;color:#b42318;font-size:13px;">{{ $message }}</p>
+                        @enderror
+
+                        <button type="submit" class="button" style="margin-top:10px;cursor:pointer;">
+                            Tambah ke Keranjang
+                        </button>
+                    </form>
                 </a>
             </div>
         </section>

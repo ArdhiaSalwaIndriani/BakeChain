@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use App\Http\Requests\Customer\RegisterCustomerRequest;
 
 class CustomerAuthController extends Controller
 {
@@ -17,13 +18,9 @@ class CustomerAuthController extends Controller
         return view('auth.customer-register');
     }
 
-    public function register(Request $request)
+    public function register(RegisterCustomerRequest $request)
     {
-        $data = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email',
-            'password' => 'required|string|min:8|confirmed',
-        ]);
+        $data = $request->validated();
 
         $user = User::create([
             'name' => $data['name'],

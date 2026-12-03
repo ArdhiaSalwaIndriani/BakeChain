@@ -332,6 +332,21 @@
             <h1>Keranjang Saya</h1>
             <p>Periksa kembali produk dan jumlah pesanan sebelum melanjutkan.</p>
         </section>
+                @if (session('success'))
+            <div style="margin-bottom:18px;padding:14px 16px;border-radius:10px;background:#e4f5e8;color:#24753a;font-size:14px;">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if ($errors->any())
+            <div style="margin-bottom:18px;padding:14px 16px;border-radius:10px;background:#fde8e7;color:#b42318;font-size:14px;">
+                <ul style="margin-left:18px;">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
 
         <section class="cart-box">
             @if (count($cart) > 0)

@@ -427,6 +427,10 @@
         <div class="purchase-notice">{{ session('success') }}</div>
     @endif
 
+    @error('purchase')
+        <div class="purchase-warning">{{ $message }}</div>
+    @enderror
+
     @if(!$purchase && (count($suppliers) === 0 || count($materials) === 0))
         <div class="purchase-warning">
             Sebelum mencatat pembelian, lengkapi
@@ -442,7 +446,7 @@
         </div>
     @endif
 
-    <details class="purchase-form" @if($purchase) open @endif>
+    <details class="purchase-form" @if($purchase || $errors->any()) open @endif>
         <summary>{{ $purchase ? 'Ubah rencana pembelian' : 'Buat rencana pembelian' }}</summary>
         <div class="purchase-form-body">
                 <form action="{{ $purchase ? route('pemilik.pembelian.update', $purchase['id']) : route('pemilik.pembelian.store') }}" method="POST">

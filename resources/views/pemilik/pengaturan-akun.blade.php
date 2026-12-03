@@ -161,46 +161,27 @@
                 @method('PUT')
 
                 <div class="field">
-                    <label for="password_lama">Password Saat Ini</label>
-                    <input
-                        id="password_lama"
-                        name="password_lama"
-                        type="password"
-                        required
-                        autocomplete="current-password"
-                    >
-                    @error('password_lama')
+                    <label for="current_password">Password Saat Ini</label>
+                    <input id="current_password" name="current_password" type="password"
+                        required autocomplete="current-password">
+                    @error('current_password')
                         <p class="error">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <div class="field">
-                    <label for="password_baru">Password Baru</label>
-                    <input
-                        id="password_baru"
-                        name="password_baru"
-                        type="password"
-                        required
-                        minlength="8"
-                        autocomplete="new-password"
-                    >
-                    @error('password_baru')
+                    <label for="password">Password Baru</label>
+                    <input id="password" name="password" type="password"
+                        required minlength="8" autocomplete="new-password">
+                    @error('password')
                         <p class="error">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <div class="field">
-                    <label for="password_baru_confirmation">
-                        Konfirmasi Password Baru
-                    </label>
-                    <input
-                        id="password_baru_confirmation"
-                        name="password_baru_confirmation"
-                        type="password"
-                        required
-                        minlength="8"
-                        autocomplete="new-password"
-                    >
+                    <label for="password_confirmation">Konfirmasi Password Baru</label>
+                    <input id="password_confirmation" name="password_confirmation" type="password"
+                        required minlength="8" autocomplete="new-password">
                 </div>
 
                 <button class="btn-save" type="submit">

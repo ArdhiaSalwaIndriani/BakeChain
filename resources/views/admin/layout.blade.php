@@ -1292,6 +1292,11 @@
             @if (session('success'))
                 <div class="alert alert-success">
                     {{ session('success') }}
+                    @if (session('error'))
+                        <div class="alert alert-error">
+                            {{ session('error') }}
+                        </div>
+                    @endif
                 </div>
             @endif
 

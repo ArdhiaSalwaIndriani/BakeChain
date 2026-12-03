@@ -9,11 +9,8 @@ use App\Http\Controllers\Pemilik\InventoryController as PemilikInventoryControll
 use App\Http\Controllers\Pemilik\OperasionalController as PemilikOperasionalController;
 use App\Http\Controllers\ProdukController;
 use App\Http\Controllers\Supplier\SupplierController;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Validation\Rule;
-use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\Pemilik\AccountController as PemilikAccountController;
 
 Route::get('/', fn () => redirect()->route('login'));
 
@@ -39,47 +36,10 @@ Route::middleware(['auth', 'role:pemilik'])
         Route::get('/dashboard', [PemilikOperasionalController::class, 'dashboard'])->name('dashboard');
         Route::post('/pesanan', [PemilikOperasionalController::class, 'storeOrder'])->name('pesanan.store');
 
-        Route::get('/profil', fn (Request $request) => view('pemilik.profil', [
-            'nama' => $request->user()->name,
-            'email' => $request->user()->email,
-        ]))->name('profil');
-
-        Route::put('/profil', function (Request $request) {
-            $user = $request->user();
-            $data = $request->validate([
-                'nama' => ['required', 'string', 'max:100'],
-                'email' => [
-                    'required',
-                    'email',
-                    'max:150',
-                    Rule::unique('users', 'email')->ignore($user->id),
-                ],
-            ]);
-
-            $user->update(['name' => $data['nama'], 'email' => $data['email']]);
-
-            return back()->with('success', 'Profil berhasil diperbarui.');
-        })->name('profil.update');
-
-        Route::get('/pengaturan-akun', fn () => view('pemilik.pengaturan-akun'))->name('pengaturan');
-        Route::put('/pengaturan-akun', function (Request $request) {
-            $data = $request->validate([
-                'password_lama' => ['required', 'string'],
-                'password_baru' => ['required', 'string', 'min:8', 'confirmed'],
-            ]);
-
-            if (! Hash::check($data['password_lama'], $request->user()->password)) {
-                return back()->withErrors([
-                    'password_lama' => 'Password lama tidak sesuai.',
-                ]);
-            }
-
-            $request->user()->update(['password' => $data['password_baru']]);
-            Auth::logoutOtherDevices($data['password_baru']);
-            $request->session()->regenerate();
-
-            return back()->with('success', 'Password berhasil diubah.');
-        })->name('pengaturan.update');
+        Route::get('/profil', [PemilikAccountController::class, 'profile'])->name('profil');
+        Route::put('/profil', [PemilikAccountController::class, 'updateProfile'])->name('profil.update');
+        Route::get('/pengaturan-akun', [PemilikAccountController::class, 'settings'])->name('pengaturan');
+        Route::put('/pengaturan-akun', [PemilikAccountController::class, 'updatePassword'])->name('pengaturan.update');
 
         Route::get('/supplier', [PemilikInventoryController::class, 'suppliers'])->name('supplier.index');
         Route::post('/supplier', [PemilikInventoryController::class, 'storeSupplier'])->name('supplier.store');
@@ -120,7 +80,7 @@ Route::middleware(['auth', 'role:pemilik'])
         Route::put('/produk/{id}', [PemilikOperasionalController::class, 'updateProduct'])->whereNumber('id')->name('produk.update');
         Route::delete('/produk/{id}', [PemilikOperasionalController::class, 'destroyProduct'])->whereNumber('id')->name('produk.destroy');
         Route::get('/pre-order', [PemilikOperasionalController::class, 'orders'])->name('pesanan.index');
-        Route::patch('/pre-order/{id}/status', [PemilikOperasionalController::class, 'updateOrderStatus'])->name('pesanan.status');
+        Route::patch('/pre-order/{id}/status', [PemilikOperasionalController::class, 'updateOrderStatus'])->where('id', '(?:po-)?[0-9]+')->name('pesanan.status');
         Route::get('/riwayat', [PemilikOperasionalController::class, 'history'])->name('riwayat.index');
         Route::get('/laporan', [PemilikOperasionalController::class, 'report'])->name('laporan.index');
     });
@@ -185,7 +145,7 @@ Route::middleware(['auth', 'role:customer'])->group(function () {
 
 });
 
-Route::middleware(['auth', 'role:supplier', 'supplier.errors'])
+Route::middleware(['auth', 'role:supplier'])
     ->prefix('supplier')
     ->name('supplier.')
     ->group(function () {
