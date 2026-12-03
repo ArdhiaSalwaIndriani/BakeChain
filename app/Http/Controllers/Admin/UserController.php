@@ -13,11 +13,13 @@ use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Requests\Admin\StoreUserRequest;
 use App\Http\Requests\Admin\UpdateUserRequest;
+use Illuminate\Support\Facades\Gate;
 
 class UserController extends Controller
 {
     public function index(Request $request): View
     {
+        $this->authorize('viewAny', User::class);
         $search = trim((string) $request->query('q', ''));
 
         $role = $request->query('role');
@@ -62,6 +64,7 @@ class UserController extends Controller
 
     public function create(): View
     {
+        $this->authorize('create', User::class);
         return view('admin.users.create');
     }
 
@@ -76,6 +79,7 @@ class UserController extends Controller
 
     public function show(User $user): View
     {
+        $this->authorize('view', $user);
         $preOrderCount = null;
 
         if ($user->role === User::ROLE_CUSTOMER && Schema::hasTable('pre_orders')) {
@@ -89,6 +93,7 @@ class UserController extends Controller
 
     public function edit(User $user): View
     {
+        $this->authorize('update', $user);
         return view('admin.users.edit', compact('user'));
     }
 
@@ -122,12 +127,10 @@ class UserController extends Controller
             'role' => ['required', Rule::in(User::ROLES)],
         ]);
 
-        if ($user->is($request->user())) {
-            return back()->with('error', 'Kamu tidak dapat mengubah role akunmu sendiri.');
-        }
+        $response = Gate::inspect('changeRole', [$user, $data['role']]);
 
-        if ($data['role'] !== User::ROLE_ADMIN && $this->isLastAdmin($user)) {
-            return back()->with('error', 'Admin terakhir tidak dapat diturunkan rolenya.');
+        if ($response->denied()) {
+            return back()->with('error', $response->message() ?? 'Aksi ini tidak diizinkan.');
         }
 
         if ($user->role === $data['role']) {
@@ -142,14 +145,13 @@ class UserController extends Controller
         );
     }
 
+
     public function destroy(Request $request, User $user): RedirectResponse
     {
-        if ($user->is($request->user())) {
-            return back()->with('error', 'Kamu tidak dapat menghapus akunmu sendiri.');
-        }
+        $response = Gate::inspect('delete', $user);
 
-        if ($this->isLastAdmin($user)) {
-            return back()->with('error', 'Admin terakhir tidak dapat dihapus.');
+        if ($response->denied()) {
+            return back()->with('error', $response->message() ?? 'Aksi ini tidak diizinkan.');
         }
 
         $name = $user->name;
@@ -165,12 +167,6 @@ class UserController extends Controller
         return redirect()
             ->route('admin.users.index')
             ->with('success', "Pengguna {$name} berhasil dihapus.");
-    }
-
-    private function isLastAdmin(User $user): bool
-    {
-        return $user->role === User::ROLE_ADMIN
-            && User::where('role', User::ROLE_ADMIN)->count() <= 1;
     }
 
 }

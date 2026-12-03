@@ -11,7 +11,7 @@ class BatchRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return $this->user()?->can('manage-operations') ?? false;
     }
 
     public function rules(): array

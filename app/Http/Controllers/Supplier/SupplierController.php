@@ -17,6 +17,7 @@ use App\Http\Requests\Account\UpdatePasswordRequest;
 use App\Http\Requests\Supplier\StoreBatchRequest;
 use App\Http\Requests\Supplier\UpdateProfileRequest;
 use App\Http\Requests\Supplier\UpdateStatusRequest;
+use Illuminate\Support\Facades\Gate;
 
 class SupplierController extends Controller
 {
@@ -243,7 +244,7 @@ class SupplierController extends Controller
             return $this->redirectUnlinked();
         }
 
-        $pembelian = $this->findPurchase($supplier->id, $id);
+        $pembelian = $this->findPurchase($id);
 
         $batches = DB::table('batch_bahan')
             ->where('pembelian_bahan_id', $pembelian->id)
@@ -273,7 +274,7 @@ class SupplierController extends Controller
 
         $data = $request->validated();
 
-        $pembelian = $this->findPurchase($supplier->id, $id);
+        $pembelian = $this->findPurchase($id);
         $berikutnya = self::NEXT_STATUS[$pembelian->status] ?? null;
 
         if ($berikutnya === null || $berikutnya !== $data['status']) {
@@ -339,7 +340,7 @@ class SupplierController extends Controller
             return $this->redirectUnlinked();
         }
 
-        $pembelian = $this->findPurchase($supplier->id, $id);
+        $pembelian = $this->findPurchase($id);
 
         if ($pembelian->status !== self::STATUS_DIPROSES) {
             return back()->withErrors([
@@ -458,13 +459,17 @@ class SupplierController extends Controller
             ->select('p.*', 'b.nama_bahan', 'b.satuan');
     }
 
-    private function findPurchase(int $supplierId, int $id): object
+    private function findPurchase(int $id): object
     {
-        $pembelian = $this->purchaseQuery($supplierId)
+        $pembelian = DB::table('pembelian_bahan as p')
+            ->join('bahan_baku as b', 'b.id', '=', 'p.bahan_baku_id')
             ->where('p.id', $id)
+            ->select('p.*', 'b.nama_bahan', 'b.satuan')
             ->first();
 
         abort_unless($pembelian, 404);
+
+        Gate::authorize('manage-purchase', $pembelian);
 
         return $pembelian;
     }

@@ -24,6 +24,7 @@
                 <thead><tr><th>Pelanggan</th><th>Tanggal ambil</th><th>Produk</th><th>Total</th><th>Status</th></tr></thead>
                 <tbody>
                     @forelse(collect($orders)->reverse() as $order)
+                    @php $locked = in_array($order['status'], ['Selesai', 'Dibatalkan'], true); @endphp
                         <tr>
                             <td><strong>{{ $order['pelanggan'] }}</strong>
                                 @if($order['catatan'])
@@ -38,12 +39,12 @@
                                     @csrf
                                     @method('PATCH')
                                     <label class="owner-ops-muted" for="status-{{ $order['id'] }}">Status</label>
-                                    <select id="status-{{ $order['id'] }}" name="status" required>
+                                    <select id="status-{{ $order['id'] }}" name="status" required @disabled($locked)>
                                         @foreach($statuses as $status)
                                             <option value="{{ $status }}" @selected($order['status'] === $status)>{{ $status }}</option>
                                         @endforeach
                                     </select>
-                                    <button class="owner-ops-button" type="submit">Simpan</button>
+                                    <button class="owner-ops-button" type="submit" @disabled($locked)>Simpan</button>
                                 </form>
                             </td>
                         </tr>
