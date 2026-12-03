@@ -326,12 +326,6 @@
             </a>
         </div>
 
-        @if (session('success'))
-            <div class="customer-note">
-                {{ session('success') }}
-            </div>
-        @endif
-
         <div class="customer-table-wrap">
             <table class="customer-table">
                 <thead>
