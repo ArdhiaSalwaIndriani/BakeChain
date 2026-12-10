@@ -78,6 +78,7 @@ Route::middleware(['auth', 'role:pemilik'])
         Route::get('/produk/{id}/edit', [PemilikOperasionalController::class, 'editProduct'])->whereNumber('id')->name('produk.edit');
         Route::post('/produk', [PemilikOperasionalController::class, 'storeProduct'])->name('produk.store');
         Route::put('/produk/{id}', [PemilikOperasionalController::class, 'updateProduct'])->whereNumber('id')->name('produk.update');
+        Route::patch('/produk/{id}/status', [PemilikOperasionalController::class, 'toggleProductStatus'])->whereNumber('id')->name('produk.status');
         Route::delete('/produk/{id}', [PemilikOperasionalController::class, 'destroyProduct'])->whereNumber('id')->name('produk.destroy');
         Route::get('/pre-order', [PemilikOperasionalController::class, 'orders'])->name('pesanan.index');
         Route::patch('/pre-order/{id}/status', [PemilikOperasionalController::class, 'updateOrderStatus'])->where('id', '(?:po-)?[0-9]+')->name('pesanan.status');

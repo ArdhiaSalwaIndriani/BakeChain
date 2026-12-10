@@ -11,7 +11,7 @@
 
 <div class="owner-ops">
     <div class="owner-ops-toolbar">
-        <p>Produk bakery disimpan di database dan dapat langsung dilihat Customer.</p>
+        <p>Produk bakery aktif dapat langsung dipesan Customer. Produk nonaktif akan menampilkan keterangan tidak tersedia di halaman Customer.</p>
         <span>{{ count($products) }} produk terdaftar</span>
     </div>
 
@@ -68,6 +68,15 @@
                     @error('satuan')<p class="owner-ops-error">{{ $message }}</p>@enderror
                 </div>
                 <div class="owner-ops-field owner-ops-field-wide">
+                    <label for="is_active">Status produk *</label>
+                    @php $selectedStatus = (string) old('is_active', ($product['is_active'] ?? true) ? '1' : '0'); @endphp
+                    <select id="is_active" name="is_active" required>
+                        <option value="1" @selected($selectedStatus === '1')>Aktif (Dapat dipesan Customer)</option>
+                        <option value="0" @selected($selectedStatus === '0')>Nonaktif (Tidak dapat dipesan Customer)</option>
+                    </select>
+                    @error('is_active')<p class="owner-ops-error">{{ $message }}</p>@enderror
+                </div>
+                <div class="owner-ops-field owner-ops-field-wide">
                     <label>Resep bahan per satu produk *</label>
                     <div id="ingredientRows">
                         @foreach($formIngredients as $index => $ingredient)
@@ -114,7 +123,7 @@
         <div class="owner-ops-table-wrap">
             <table class="owner-ops-table">
                 <thead>
-                    <tr><th>Produk</th><th>Resep</th><th>Harga</th><th>Aksi</th></tr>
+                    <tr><th>Produk</th><th>Resep</th><th>Harga</th><th>Status</th><th>Aksi</th></tr>
                 </thead>
                 <tbody>
                     @forelse($products as $item)
@@ -127,8 +136,20 @@
                             </td>
                             <td>Rp {{ number_format((float) $item['harga'], 0, ',', '.') }}</td>
                             <td>
+                                @if($item['is_active'])
+                                    <span class="owner-ops-badge owner-ops-badge-success">Aktif</span>
+                                @else
+                                    <span class="owner-ops-badge owner-ops-badge-danger">Nonaktif</span>
+                                @endif
+                            </td>
+                            <td>
                                 <div class="owner-ops-actions">
                                     <a class="owner-ops-text-link" href="{{ route('pemilik.produk.edit', $item['id']) }}">Ubah</a>
+                                    <form action="{{ route('pemilik.produk.status', $item['id']) }}" method="POST">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button class="owner-ops-text-link" type="submit">{{ $item['is_active'] ? 'Nonaktifkan' : 'Aktifkan' }}</button>
+                                    </form>
                                     <form action="{{ route('pemilik.produk.destroy', $item['id']) }}" method="POST" onsubmit="return confirm('Hapus produk ini?')">
                                         @csrf
                                         @method('DELETE')
@@ -138,7 +159,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="4"><p class="owner-ops-empty">Belum ada produk bakery.</p></td></tr>
+                        <tr><td colspan="5"><p class="owner-ops-empty">Belum ada produk bakery.</p></td></tr>
                     @endforelse
                 </tbody>
             </table>

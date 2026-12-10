@@ -34,6 +34,7 @@ class SaveProductRequest extends FormRequest
             'kategori' => ['required', 'string', 'max:100'],
             'harga' => ['required', 'numeric', 'min:0', 'max:999999999'],
             'satuan' => ['required', Rule::in(['pcs', 'loyang', 'box', 'pack'])],
+            'is_active' => ['sometimes', 'boolean'],
             'bahan' => ['required', 'array', 'min:1'],
             'bahan.*.material_id' => ['required', 'integer', 'distinct', 'exists:bahan_baku,id'],
             'bahan.*.jumlah' => ['required', 'numeric', 'gt:0', 'max:999999'],

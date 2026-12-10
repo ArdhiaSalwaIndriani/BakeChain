@@ -234,9 +234,26 @@ body{
 .profile-menu.open{display:block}
 
 .profile-summary{
+    display:flex;
+    align-items:center;
+    gap:12px;
     padding:16px;
     border-bottom:1px solid #eee;
     overflow-wrap:anywhere;
+}
+
+.profile-summary-avatar{
+    width:42px;
+    height:42px;
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:12px;
+    background:#a91d2a;
+    color:#fff;
+    font-size:16px;
+    font-weight:800;
 }
 
 .profile-summary strong{
@@ -453,6 +470,12 @@ html,body,button,input,select,textarea,*{font-family:'Inter',sans-serif!importan
             <p>@yield('subtitle', 'Ringkasan operasional usaha bakery')</p>
         </div>
 
+        @php
+            $pemilikUser = auth()->user();
+            $pemilikName = $pemilikUser?->name ?? 'Pemilik BakeChain';
+            $pemilikEmail = $pemilikUser?->email ?? 'pemilik@bakechain.com';
+        @endphp
+
         <div class="profile-wrap" id="profileWrap">
             <button
                 type="button"
@@ -461,10 +484,10 @@ html,body,button,input,select,textarea,*{font-family:'Inter',sans-serif!importan
                 aria-expanded="false"
                 aria-controls="profileMenu"
             >
-                <span class="avatar">{{ strtoupper(substr(session(auth()->user()->name),0,1)) }}</span>
+                <span class="avatar" aria-label="Logo Pemilik">P</span>
 
                 <span>
-                    <span class="profile-name">{{ session(auth()->user()->name) }}</span>
+                    <span class="profile-name">{{ $pemilikName }}</span>
                     <span class="profile-role">Pemilik UMKM</span>
                 </span>
 
@@ -473,9 +496,12 @@ html,body,button,input,select,textarea,*{font-family:'Inter',sans-serif!importan
 
             <div class="profile-menu" id="profileMenu">
                 <div class="profile-summary">
-                    <strong>{{ session(auth()->user()->name) }}</strong>
-                    <small>{{ session(auth()->user()->email) }}</small>
-                    <small>Pemilik UMKM</small>
+                    <span class="profile-summary-avatar" aria-label="Logo Pemilik">P</span>
+                    <div>
+                        <strong>{{ $pemilikName }}</strong>
+                        <small>{{ $pemilikEmail }}</small>
+                        <small>Pemilik UMKM</small>
+                    </div>
                 </div>
 
                 <a class="profile-item" href="{{ route('pemilik.profil') }}">

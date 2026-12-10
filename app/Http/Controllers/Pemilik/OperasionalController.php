@@ -57,6 +57,12 @@ class OperasionalController extends Controller
         $this->authorize('create', PreOrder::class);
         $product = Produk::where('nama_produk', $data['produk'])->firstOrFail();
 
+        if (! ($product->is_active ?? true)) {
+            throw ValidationException::withMessages([
+                'produk' => 'Produk sedang dinonaktifkan dan tidak dapat dipesan.',
+            ]);
+        }
+
         DB::transaction(function () use ($data, $product, $request): void {
             $order = PreOrder::create([
                 'user_id' => $request->user()->id,
@@ -220,6 +226,19 @@ class OperasionalController extends Controller
         return $this->saveProduct($request, $id);
     }
 
+    public function toggleProductStatus(int $id): RedirectResponse
+    {
+        $product = Produk::findOrFail($id);
+        $nextActive = ! (bool) ($product->is_active ?? true);
+
+        $product->update(['is_active' => $nextActive]);
+
+        return redirect()->route('pemilik.produk.index')
+            ->with('success', $nextActive
+                ? 'Produk berhasil diaktifkan kembali dan dapat dipesan Customer.'
+                : 'Produk berhasil dinonaktifkan dan tidak dapat dipesan Customer.');
+    }
+
     public function destroyProduct(int $id): RedirectResponse
     {
         $product = Produk::findOrFail($id);
@@ -329,6 +348,9 @@ class OperasionalController extends Controller
                 'kategori' => $data['kategori'],
                 'harga' => $data['harga'],
                 'satuan' => $data['satuan'],
+                'is_active' => array_key_exists('is_active', $data)
+                    ? (bool) $data['is_active']
+                    : (bool) ($product->is_active ?? true),
                 'resep' => $ingredients,
             ]);
             $product->save();
@@ -366,6 +388,7 @@ class OperasionalController extends Controller
             'kategori' => $product->kategori ?? '',
             'harga' => (float) $product->harga,
             'satuan' => $product->satuan,
+            'is_active' => (bool) ($product->is_active ?? true),
             'bahan' => $this->productIngredients($product),
         ];
     }

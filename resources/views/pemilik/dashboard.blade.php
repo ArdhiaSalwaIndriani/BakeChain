@@ -4,7 +4,10 @@
 
 @section('content')
 @php
-    $orderProducts = array_column($products, 'nama');
+    $orderProducts = collect($products)
+        ->filter(fn (array $item): bool => (bool) ($item['is_active'] ?? true))
+        ->pluck('nama')
+        ->all();
     $stockItems = collect($materials)->map(function (array $material) use ($batches): array {
         $stock = collect($batches)
             ->where('material_id', $material['id'])

@@ -21,7 +21,7 @@
 
     $completedOrders = $orders->where('status', 'Selesai')->count();
 
-    $totalProducts = DB::table('produk')->count();
+    $totalProducts = DB::table('produk')->where('is_active', true)->count();
 
     $products = DB::table('produk')
         ->orderBy('nama_produk')
@@ -326,12 +326,6 @@
             </a>
         </div>
 
-        @if (session('success'))
-            <div class="customer-note">
-                {{ session('success') }}
-            </div>
-        @endif
-
         <div class="customer-table-wrap">
             <table class="customer-table">
                 <thead>
@@ -399,10 +393,16 @@
                     <div>
                         <div class="customer-product-name">
                             {{ $product->nama_produk }}
+                            @if (! ($product->is_active ?? true))
+                                <span class="customer-status" style="margin-left:6px">Tidak Tersedia (Dinonaktifkan)</span>
+                            @endif
                         </div>
 
                         <div class="customer-product-description">
                             Satuan: {{ $product->satuan ?? 'pcs' }}
+                            @if (! ($product->is_active ?? true))
+                                · Produk sedang dinonaktifkan dan tidak dapat dipesan
+                            @endif
                         </div>
                     </div>
 

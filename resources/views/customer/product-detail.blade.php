@@ -1,273 +1,97 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Detail Produk - BakeChain</title>
+@extends('customer.layout')
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/bakechain-ui.css') }}">
+@section('title', 'Detail Produk')
+@section('subtitle', 'Periksa produk sebelum menambahkannya ke keranjang.')
 
-    <style>
-        :root {
-            --primary: #a93226;
-            --primary-dark: #85271e;
-            --background: #f5f6f8;
-            --surface: #ffffff;
-            --text: #292524;
-            --muted: #78716c;
-            --border: #e7e5e4;
-            --soft-primary: #fff0e9;
-        }
+@push('styles')
+<style>
+    .detail-card {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        overflow: hidden;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        box-shadow: 0 4px 14px rgba(28, 25, 23, .04);
+    }
+    .detail-thumb { display: flex; align-items: center; justify-content: center; min-height: 340px; background: #f4e8e2; font-size: 100px; }
+    .detail-info { display: flex; flex-direction: column; justify-content: center; padding: 34px; }
+    .detail-label { margin-bottom: 12px; color: var(--primary); font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+    .detail-info h2 { margin-bottom: 16px; font-size: 28px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+    .detail-price { margin-bottom: 14px; font-size: 26px; }
+    .detail-unit {
+        display: inline-block;
+        width: fit-content;
+        margin-bottom: 20px;
+        padding: 9px 13px;
+        border-radius: 8px;
+        background: var(--soft-primary);
+        color: #6b3a31;
+        font-size: 14px;
+    }
+    .detail-desc { margin-bottom: 24px; }
+    .detail-unavailable-alert {
+        margin-bottom: 18px;
+        padding: 13px 15px;
+        border-radius: 12px;
+        background: #fef3f2;
+        border: 1px solid #fecdca;
+        color: #b42318;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.6;
+    }
+    .c-btn-disabled,
+    .c-btn-disabled:hover {
+        background: #e4e7ec;
+        border-color: #d0d5dd;
+        color: #667085;
+        cursor: not-allowed;
+    }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Inter', sans-serif;
-        }
+    @media (max-width: 650px) {
+        .detail-card { grid-template-columns: 1fr; }
+        .detail-thumb { min-height: 200px; font-size: 80px; }
+        .detail-info { padding: 24px; }
+        .detail-info h2 { font-size: 24px; }
+    }
+</style>
+@endpush
 
-        body {
-            min-height: 100vh;
-            background: var(--background);
-            color: var(--text);
-        }
+@section('content')
+    <a href="{{ route('customer.products') }}" class="c-back">&larr; Kembali ke Katalog</a>
 
-        header {
-            padding: 18px 7%;
-            background: var(--surface);
-            border-bottom: 1px solid var(--border);
-        }
+    <section class="detail-card">
+        <div class="detail-thumb" role="img" aria-label="Ilustrasi produk bakery">🥐</div>
 
-        header h2 {
-            color: var(--primary);
-            font-size: 24px;
-            font-weight: 800;
-        }
+        <div class="detail-info">
+            <p class="detail-label">{{ $product->kategori ?: 'Produk Bakery' }}</p>
 
-        .container {
-            width: min(950px, calc(100% - 40px));
-            margin: 35px auto;
-        }
+            <h2>{{ $product->nama_produk }}</h2>
 
-        .back {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            margin-bottom: 22px;
-            color: var(--primary);
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 700;
-        }
+            <p class="c-price detail-price">Rp{{ number_format($product->harga, 0, ',', '.') }}</p>
 
-        .back:hover {
-            color: var(--primary-dark);
-        }
+            <p class="detail-unit">Satuan: {{ $product->satuan }}</p>
 
-        .detail-card {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-            overflow: hidden;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            box-shadow: 0 4px 14px rgba(28, 25, 23, 0.04);
-        }
+            <p class="c-muted detail-desc">
+                {{ $product->deskripsi ?: 'Produk '.$product->nama_produk.' tersedia untuk dipesan melalui BakeChain. Silakan lanjutkan pemesanan sesuai kebutuhanmu.' }}
+            </p>
 
-        .product-image {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 350px;
-            background: #f4e8e2;
-            font-size: 100px;
-        }
+            @if ($product->is_active ?? true)
+                <form action="{{ route('customer.cart.add', $product->id) }}" method="POST" class="c-field">
+                    @csrf
 
-        .product-info {
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            padding: 34px;
-        }
+                    <label for="jumlah">Jumlah</label>
+                    <input id="jumlah" name="jumlah" type="number" min="1" max="999" value="{{ old('jumlah', 1) }}" required>
 
-        .label {
-            margin-bottom: 12px;
-            color: var(--primary);
-            font-size: 12px;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        h1 {
-            margin-bottom: 16px;
-            color: var(--text);
-            font-size: 30px;
-            font-weight: 800;
-            line-height: 1.25;
-            overflow-wrap: anywhere;
-        }
-
-        .price {
-            margin-bottom: 15px;
-            color: var(--primary);
-            font-size: 26px;
-            font-weight: 800;
-        }
-
-        .unit {
-            display: inline-block;
-            width: fit-content;
-            margin-bottom: 23px;
-            padding: 9px 13px;
-            background: var(--soft-primary);
-            border-radius: 8px;
-            color: #6b3a31;
-            font-size: 14px;
-        }
-
-        .description {
-            margin-bottom: 25px;
-            color: var(--muted);
-            font-size: 14px;
-            line-height: 1.8;
-        }
-
-        .button {
-            display: inline-flex;
-            justify-content: center;
-            align-items: center;
-            width: 100%;
-            padding: 13px 16px;
-            background: var(--primary);
-            color: #ffffff;
-            text-align: center;
-            text-decoration: none;
-            border: 1px solid var(--primary);
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 700;
-            transition: background 0.2s ease, border-color 0.2s ease;
-        }
-
-        .button:hover {
-            background: var(--primary-dark);
-            border-color: var(--primary-dark);
-        }
-
-        footer {
-            margin-top: 30px;
-            padding: 25px 20px;
-            color: var(--muted);
-            text-align: center;
-            font-size: 13px;
-        }
-
-        @media (max-width: 650px) {
-            header {
-                padding: 18px 20px;
-            }
-
-            .container {
-                width: calc(100% - 28px);
-                margin: 26px auto;
-            }
-
-            .detail-card {
-                grid-template-columns: 1fr;
-            }
-
-            .product-image {
-                min-height: 220px;
-                font-size: 82px;
-            }
-
-            .product-info {
-                padding: 24px;
-            }
-
-            h1 {
-                font-size: 25px;
-            }
-
-            .price {
-                font-size: 23px;
-            }
-        }
-    </style>
-</head>
-
-<body>
-    <header>
-        <h2>BakeChain</h2>
-    </header>
-
-    <main class="container">
-        <a href="{{ route('customer.products') }}" class="back">
-            &larr; Kembali ke Katalog
-        </a>
-
-        <section class="detail-card">
-            <div class="product-image" aria-label="Ilustrasi produk bakery" role="img">
-                🥐
-            </div>
-
-            <div class="product-info">
-                <p class="label">Detail Produk Bakery</p>
-
-                <h1>{{ $product->nama_produk }}</h1>
-
-                <p class="price">
-                    Rp{{ number_format($product->harga, 0, ',', '.') }}
-                </p>
-
-                <p class="unit">
-                    Satuan: {{ $product->satuan }}
-                </p>
-
-                <p class="description">
-                    Produk {{ $product->nama_produk }} tersedia untuk dipesan
-                    melalui BakeChain. Silakan lanjutkan pemesanan sesuai
-                    kebutuhanmu.
-                </p>
-
-                <a href="{{ route('customer.cart') }}" class="button">
-                    <form action="{{ route('customer.cart.add', $product->id) }}" method="POST">
-                        @csrf
-
-                        <label for="jumlah" style="display:block;margin-bottom:8px;font-size:14px;font-weight:700;">
-                            Jumlah
-                        </label>
-
-                        <input
-                            id="jumlah"
-                            name="jumlah"
-                            type="number"
-                            min="1"
-                            max="999"
-                            value="{{ old('jumlah', 1) }}"
-                            required
-                            style="width:100%;padding:12px;margin-bottom:6px;border:1px solid #e7e5e4;border-radius:8px;"
-                        >
-
-                        @error('jumlah')
-                            <p style="margin-bottom:10px;color:#b42318;font-size:13px;">{{ $message }}</p>
-                        @enderror
-
-                        <button type="submit" class="button" style="margin-top:10px;cursor:pointer;">
-                            Tambah ke Keranjang
-                        </button>
-                    </form>
-                </a>
-            </div>
-        </section>
-    </main>
-
-    <footer>
-        &copy; {{ date('Y') }} BakeChain
-    </footer>
-</body>
-</html>
+                    <button type="submit" class="c-btn c-btn-block" style="margin-top:14px">Tambah ke Keranjang</button>
+                </form>
+            @else
+                <div class="detail-unavailable-alert">
+                    Produk Sedang Dinonaktifkan: Produk ini sedang tidak tersedia dari pemilik toko sehingga tidak dapat dipesan saat ini.
+                </div>
+                <button type="button" class="c-btn c-btn-block c-btn-disabled" disabled>Tidak Dapat Dipesan</button>
+            @endif
+        </div>
+    </section>
+@endsection

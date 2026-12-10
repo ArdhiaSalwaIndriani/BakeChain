@@ -47,7 +47,7 @@ class CustomerAuthController extends Controller
         $processingOrders = $orders->whereIn('status', ['diproses', 'siap_diambil'])->count();
         $completedOrders = $orders->where('status', 'selesai')->count();
 
-        $totalProducts = Produk::count();
+        $totalProducts = Produk::active()->count();
         $products = Produk::orderBy('nama_produk')->limit(4)->get();
 
         return view('customer.dashboard', compact(

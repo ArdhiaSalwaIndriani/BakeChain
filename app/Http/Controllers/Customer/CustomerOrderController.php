@@ -25,14 +25,34 @@ class CustomerOrderController extends Controller
     public function cart()
     {
         $cart = session()->get('cart', []);
+        $products = Produk::whereIn('id', array_keys($cart))->get()->keyBy('id');
+        $hasInactiveItems = false;
+
+        foreach ($cart as $id => $item) {
+            $product = $products->get((int) $id);
+            $isActive = $product !== null && (bool) ($product->is_active ?? true);
+            $cart[$id]['is_active'] = $isActive;
+
+            if (! $isActive) {
+                $hasInactiveItems = true;
+            }
+        }
+
         $total = $this->calculateTotal($cart);
 
-        return view('customer.cart', compact('cart', 'total'));
+        return view('customer.cart', compact('cart', 'total', 'hasInactiveItems'));
     }
 
     public function addToCart(CartQuantityRequest $request, $id)
     {
         $product = Produk::findOrFail($id);
+
+        if (! ($product->is_active ?? true)) {
+            return redirect()
+                ->route('customer.products.show', $product->id)
+                ->withErrors(['product' => 'Produk ' . $product->nama_produk . ' sedang dinonaktifkan dan tidak dapat dipesan.']);
+        }
+
         $cart = session()->get('cart', []);
         $jumlah = (int) $request->jumlah;
 
@@ -65,6 +85,15 @@ class CustomerOrderController extends Controller
         }
 
         $product = Produk::findOrFail($id);
+
+        if (! ($product->is_active ?? true)) {
+            unset($cart[$id]);
+            session()->put('cart', $cart);
+
+            return redirect()
+                ->route('customer.cart')
+                ->withErrors(['cart' => 'Produk ' . $product->nama_produk . ' sedang dinonaktifkan dan tidak dapat dipesan.']);
+        }
 
         $cart[$id] = [
             'nama_produk' => $product->nama_produk,
@@ -114,8 +143,21 @@ class CustomerOrderController extends Controller
                 ->withErrors(['cart' => 'Keranjang kamu masih kosong.']);
         }
 
+        $originalCount = count($cart);
         $cart = $this->refreshCart($cart);
         session()->put('cart', $cart);
+
+        if (empty($cart)) {
+            return redirect()
+                ->route('customer.cart')
+                ->withErrors(['cart' => 'Produk di keranjang sedang dinonaktifkan atau tidak tersedia. Silakan pilih produk lain.']);
+        }
+
+        if (count($cart) < $originalCount) {
+            return redirect()
+                ->route('customer.cart')
+                ->withErrors(['cart' => 'Sebagian produk di keranjang sedang dinonaktifkan dan telah dihapus dari keranjang.']);
+        }
 
         $total = $this->calculateTotal($cart);
 
@@ -133,6 +175,7 @@ class CustomerOrderController extends Controller
                 ->withErrors(['cart' => 'Keranjang kamu masih kosong.']);
         }
 
+        $originalCount = count($cart);
         $cart = $this->refreshCart($cart);
 
         if (empty($cart)) {
@@ -140,7 +183,15 @@ class CustomerOrderController extends Controller
 
             return redirect()
                 ->route('customer.cart')
-                ->withErrors(['cart' => 'Produk tidak tersedia. Silakan pilih produk lagi.']);
+                ->withErrors(['cart' => 'Produk tidak tersedia atau sedang dinonaktifkan. Silakan pilih produk lagi.']);
+        }
+
+        if (count($cart) < $originalCount) {
+            session()->put('cart', $cart);
+
+            return redirect()
+                ->route('customer.cart')
+                ->withErrors(['cart' => 'Sebagian produk di keranjang sedang dinonaktifkan dan telah dihapus dari keranjang.']);
         }
 
         $total = $this->calculateTotal($cart);
@@ -190,7 +241,7 @@ class CustomerOrderController extends Controller
         foreach ($cart as $id => $item) {
             $product = Produk::find($id);
 
-            if (!$product) {
+            if (! $product || ! ($product->is_active ?? true)) {
                 continue;
             }
 

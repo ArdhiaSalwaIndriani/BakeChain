@@ -43,6 +43,53 @@
     padding: 22px;
 }
 
+.settings-profile-hero {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #F1E1E1;
+}
+
+.settings-profile-avatar {
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+    background: #a91d2a;
+    color: #FFFFFF;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.settings-profile-meta strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 700;
+    color: #202938;
+}
+
+.settings-profile-meta p {
+    font-size: 12px;
+    color: #667085;
+    margin: 3px 0 0;
+}
+
+.settings-profile-role {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #fff1f2;
+    color: #a91d2a;
+    font-size: 11px;
+    font-weight: 700;
+}
+
 .field {
     margin-bottom: 19px;
 }
@@ -145,6 +192,21 @@
         </div>
 
         <div class="settings-body">
+            @php
+                $akunNama = $nama ?? auth()->user()?->name ?? 'Pemilik BakeChain';
+                $akunEmail = $email ?? auth()->user()?->email ?? 'pemilik@bakechain.com';
+            @endphp
+
+            <div class="settings-profile-hero">
+                <div class="settings-profile-avatar" aria-label="Logo Pemilik">P</div>
+
+                <div class="settings-profile-meta">
+                    <strong>{{ $akunNama }}</strong>
+                    <p>{{ $akunEmail }}</p>
+                    <span class="settings-profile-role">Pemilik UMKM</span>
+                </div>
+            </div>
+
             @if(session('success'))
                 <div class="notice">
                     {{ session('success') }}

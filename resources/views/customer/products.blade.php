@@ -1,337 +1,127 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Katalog Produk - BakeChain</title>
+@extends('customer.layout')
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/bakechain-ui.css') }}">
+@section('title', 'Katalog Produk')
+@section('subtitle', 'Temukan produk bakery yang kamu butuhkan dan pesan sesuai kebutuhanmu.')
 
-    <style>
-        :root {
-            --primary: #a93226;
-            --primary-dark: #85271e;
-            --background: #f5f6f8;
-            --surface: #ffffff;
-            --text: #292524;
-            --muted: #78716c;
-            --border: #e7e5e4;
-            --soft-primary: #f4e8e2;
-        }
+@push('styles')
+<style>
+    .catalog-search { margin-bottom: 24px; }
+    .catalog-search input {
+        width: 100%;
+        padding: 13px 16px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--surface);
+        font-size: 14px;
+    }
+    .catalog-search input:focus { outline: 0; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(169, 29, 42, .1); }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Inter', sans-serif;
-        }
+    .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 22px; }
 
-        body {
-            min-height: 100vh;
-            background: var(--background);
-            color: var(--text);
-        }
+    .product-card {
+        overflow: hidden;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        box-shadow: 0 4px 14px rgba(28, 25, 23, .04);
+        transition: transform .2s, box-shadow .2s;
+    }
+    .product-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(28, 25, 23, .08); }
+    .product-card.is-inactive { opacity: .88; background: #fafbfc; }
+    .product-card.is-inactive:hover { transform: none; box-shadow: 0 4px 14px rgba(28, 25, 23, .04); }
 
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 20px;
-            flex-wrap: wrap;
-            padding: 18px 7%;
-            background: var(--surface);
-            border-bottom: 1px solid var(--border);
-        }
+    .product-thumb { display: flex; align-items: center; justify-content: center; height: 150px; background: #f4e8e2; font-size: 55px; }
+    .product-body { padding: 20px; }
+    .product-body h3 { margin-bottom: 10px; font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
+    .product-body .c-price { margin-bottom: 6px; font-size: 20px; }
+    .product-body .c-muted { margin-bottom: 16px; }
+    .product-unavailable-badge {
+        display: inline-block;
+        margin-bottom: 10px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #fef3f2;
+        color: #b42318;
+        font-size: 12px;
+        font-weight: 700;
+    }
+    .product-unavailable-note {
+        margin-bottom: 14px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: #fef3f2;
+        border: 1px solid #fecdca;
+        color: #b42318;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+    .c-btn-disabled,
+    .c-btn-disabled:hover {
+        background: #e4e7ec;
+        border-color: #d0d5dd;
+        color: #667085;
+        cursor: not-allowed;
+    }
+</style>
+@endpush
 
-        header h2 {
-            color: var(--primary);
-            font-size: 24px;
-            font-weight: 800;
-        }
+@section('content')
+    <div class="catalog-search">
+        <input type="text" id="searchProduct" placeholder="Cari nama produk..." aria-label="Cari nama produk">
+    </div>
 
-        nav {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-            flex-wrap: wrap;
-        }
+    <section class="product-grid" id="productList">
+        @forelse ($products as $product)
+            @php $isActive = (bool) ($product->is_active ?? true); @endphp
+            <article class="product-card {{ $isActive ? '' : 'is-inactive' }}" data-name="{{ strtolower($product->nama_produk) }}">
+                <div class="product-thumb" role="img" aria-label="Ilustrasi produk bakery">🥐</div>
 
-        nav a {
-            color: var(--muted);
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 600;
-            transition: color 0.2s ease;
-        }
+                <div class="product-body">
+                    <h3>{{ $product->nama_produk }}</h3>
+                    @if (! $isActive)
+                        <span class="product-unavailable-badge">Produk Nonaktif</span>
+                    @endif
+                    <p class="c-price">Rp{{ number_format($product->harga, 0, ',', '.') }}</p>
+                    <p class="c-muted">Satuan: {{ $product->satuan }}</p>
 
-        nav a:hover,
-        nav a.active {
-            color: var(--primary);
-        }
-
-        .container {
-            width: min(1150px, calc(100% - 40px));
-            margin: 36px auto;
-        }
-
-        .heading {
-            margin-bottom: 25px;
-        }
-
-        .heading h1 {
-            margin-bottom: 9px;
-            color: var(--text);
-            font-size: 30px;
-            font-weight: 800;
-        }
-
-        .heading p {
-            color: var(--muted);
-            font-size: 14px;
-            line-height: 1.7;
-        }
-
-        .search {
-            margin-bottom: 25px;
-        }
-
-        .search input {
-            width: 100%;
-            padding: 13px 16px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            outline: none;
-            color: var(--text);
-            font-size: 14px;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .search input:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(169, 50, 38, 0.1);
-        }
-
-        .products {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-            gap: 22px;
-        }
-
-        .product-card {
-            overflow: hidden;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            box-shadow: 0 4px 14px rgba(28, 25, 23, 0.04);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .product-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 8px 20px rgba(28, 25, 23, 0.08);
-        }
-
-        .product-image {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            height: 155px;
-            background: var(--soft-primary);
-            font-size: 55px;
-        }
-
-        .product-info {
-            padding: 20px;
-        }
-
-        .product-info h3 {
-            margin-bottom: 10px;
-            color: var(--text);
-            font-size: 18px;
-            font-weight: 700;
-            overflow-wrap: anywhere;
-        }
-
-        .price {
-            margin-bottom: 8px;
-            color: var(--primary);
-            font-size: 20px;
-            font-weight: 800;
-        }
-
-        .unit {
-            margin-bottom: 18px;
-            color: var(--muted);
-            font-size: 13px;
-        }
-
-        .button {
-            display: inline-flex;
-            justify-content: center;
-            align-items: center;
-            width: 100%;
-            padding: 12px;
-            background: var(--primary);
-            color: #ffffff;
-            border: 1px solid var(--primary);
-            border-radius: 8px;
-            text-align: center;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 700;
-            transition: background 0.2s ease, border-color 0.2s ease;
-        }
-
-        .button:hover {
-            background: var(--primary-dark);
-            border-color: var(--primary-dark);
-        }
-
-        .empty {
-            grid-column: 1 / -1;
-            padding: 35px 20px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            color: var(--muted);
-            text-align: center;
-        }
-
-        .empty h3 {
-            margin-bottom: 8px;
-            color: var(--text);
-            font-size: 18px;
-        }
-
-        .empty p {
-            font-size: 14px;
-            line-height: 1.7;
-        }
-
-        footer {
-            margin-top: 40px;
-            padding: 25px 20px;
-            color: var(--muted);
-            text-align: center;
-            font-size: 13px;
-        }
-
-        @media (max-width: 600px) {
-            header {
-                padding: 18px 20px;
-            }
-
-            nav {
-                gap: 12px;
-            }
-
-            .container {
-                width: calc(100% - 28px);
-                margin: 26px auto;
-            }
-
-            .heading h1 {
-                font-size: 25px;
-            }
-
-            .products {
-                grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-                gap: 16px;
-            }
-        }
-
-        @media (max-width: 420px) {
-            .products {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
-</head>
-
-<body>
-    <header>
-        <h2>BakeChain</h2>
-
-        <nav>
-            <a href="{{ route('customer.dashboard') }}">Beranda</a>
-            <a href="{{ route('customer.products') }}" class="active">Katalog Produk</a>
-            <a href="{{ route('customer.orders') }}">Riwayat Pesanan</a>
-        </nav>
-    </header>
-
-    <main class="container">
-        <section class="heading">
-            <h1>Katalog Produk</h1>
-            <p>Temukan produk bakery yang kamu butuhkan dan pesan sesuai kebutuhanmu.</p>
-        </section>
-
-        <div class="search">
-            <input
-                type="text"
-                id="searchProduct"
-                placeholder="Cari nama produk..."
-                aria-label="Cari nama produk"
-            >
-        </div>
-
-        <section class="products" id="productList">
-            @forelse ($products as $product)
-                <article
-                    class="product-card"
-                    data-name="{{ strtolower($product->nama_produk) }}"
-                >
-                    <div class="product-image" aria-label="Ilustrasi produk bakery" role="img">
-                        🥐
-                    </div>
-
-                    <div class="product-info">
-                        <h3>{{ $product->nama_produk }}</h3>
-
-                        <p class="price">
-                            Rp{{ number_format($product->harga, 0, ',', '.') }}
-                        </p>
-
-                        <p class="unit">
-                            Satuan: {{ $product->satuan }}
-                        </p>
-
-                        <a
-                            href="{{ route('customer.products.show', $product->id) }}"
-                            class="button"
-                        >
-                            Lihat Detail
-                        </a>
-                    </div>
-                </article>
-            @empty
-                <div class="empty">
-                    <h3>Belum Ada Produk</h3>
-                    <p>Produk bakery belum tersedia saat ini.</p>
+                    @if ($isActive)
+                        <a href="{{ route('customer.products.show', $product->id) }}" class="c-btn c-btn-block">Lihat Detail</a>
+                    @else
+                        <p class="product-unavailable-note">Produk ini sedang dinonaktifkan oleh toko dan tidak dapat dipesan saat ini.</p>
+                        <button type="button" class="c-btn c-btn-block c-btn-disabled" disabled>Tidak Dapat Dipesan</button>
+                    @endif
                 </div>
-            @endforelse
-        </section>
-    </main>
+            </article>
+        @empty
+            <div class="c-card c-empty" style="grid-column: 1 / -1">
+                <h3>Belum Ada Produk</h3>
+                <p class="c-muted">Produk bakery belum tersedia saat ini.</p>
+            </div>
+        @endforelse
+    </section>
 
-    <footer>
-        &copy; {{ date('Y') }} BakeChain — Sistem Supply Chain Management UMKM Bakery
-    </footer>
+    <p id="noResult" class="c-muted" hidden style="text-align:center;margin-top:20px">Produk yang dicari tidak ditemukan.</p>
+@endsection
 
-    <script>
-        const searchInput = document.getElementById('searchProduct');
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const input = document.getElementById('searchProduct');
+        const cards = document.querySelectorAll('.product-card');
+        const empty = document.getElementById('noResult');
 
-        searchInput.addEventListener('input', function () {
+        input.addEventListener('input', function () {
             const keyword = this.value.toLowerCase().trim();
+            let visible = 0;
 
-            document.querySelectorAll('.product-card').forEach(function (card) {
-                card.style.display = card.dataset.name.includes(keyword)
-                    ? ''
-                    : 'none';
+            cards.forEach(function (card) {
+                const match = card.dataset.name.includes(keyword);
+                card.hidden = !match;
+                visible += match ? 1 : 0;
             });
+
+            empty.hidden = cards.length === 0 || visible > 0;
         });
-    </script>
-</body>
-</html>
+    });
+</script>
+@endpush

@@ -32,9 +32,12 @@ class AccountController extends Controller
         return back()->with('success', 'Profil berhasil diperbarui.');
     }
 
-    public function settings(): View
+    public function settings(Request $request): View
     {
-        return view('pemilik.pengaturan-akun');
+        return view('pemilik.pengaturan-akun', [
+            'nama' => $request->user()->name,
+            'email' => $request->user()->email,
+        ]);
     }
 
     public function updatePassword(UpdatePasswordRequest $request): RedirectResponse
