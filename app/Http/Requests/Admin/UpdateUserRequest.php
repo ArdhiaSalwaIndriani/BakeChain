@@ -25,6 +25,7 @@ class UpdateUserRequest extends FormRequest
                 Rule::unique('users', 'email')->ignore($user->id),
             ],
             'password' => ['nullable', 'confirmed', Password::defaults()],
+            'is_active' => ['sometimes' => 'boolean']
         ];
 
         if (! $user->is($this->user())) {
@@ -32,5 +33,12 @@ class UpdateUserRequest extends FormRequest
         }
 
         return $rules;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'is_active' => $this->boolean('is_active'),
+        ]);
     }
 }

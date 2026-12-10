@@ -104,13 +104,36 @@ class UserController extends Controller
 
         if ($isSelf) {
             $data['role'] = $user->role;
+            $data['is_active'] = true; 
         }
 
         if (blank($data['password'] ?? null)) {
             unset($data['password']);
         }
 
-        $user->update($data);
+        $newActive = (bool) ($data['is_active'] ?? $user->is_active);
+
+        if ($newActive !== (bool) $user->is_active) {
+            $response = Gate::inspect('changeActive', [$user, $newActive]);
+
+            if ($response->denied()) {
+                return back()
+                    ->withInput()
+                    ->with('error', $response->message() ?? 'Aksi ini tidak diizinkan.');
+            }
+        }
+
+        $data['is_active'] = $newActive;
+
+        $wasActive = (bool) $user->is_active;
+
+        DB::transaction(function () use ($user, $data, $wasActive, $newActive) {
+            $user->update($data);
+
+            if ($wasActive && ! $newActive && Schema::hasTable('sessions')) {
+                DB::table('sessions')->where('user_id', $user->id)->delete();
+            }
+        });
 
         if ($isSelf && isset($data['password'])) {
             Auth::logoutOtherDevices($data['password']);

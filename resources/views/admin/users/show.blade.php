@@ -35,6 +35,15 @@
 
         <dt>Role</dt>
         <dd>{{ $user->roleLabel() }}</dd>
+        
+        <dt>Status Akun</dt>
+        <dd>
+            @if ($user->is_active)
+                <span class="badge" style="background:#ecfdf3;color:#027a48">Aktif</span>
+            @else
+                <span class="badge" style="background:#fef3f2;color:#b42318">Nonaktif</span>
+            @endif
+        </dd>
 
         <dt>Terdaftar Pada</dt>
         <dd>{{ $fmt($user->created_at) }}</dd>
@@ -46,6 +55,7 @@
             <dt>Total Pre-Order</dt>
             <dd>{{ $preOrderCount }} pesanan</dd>
         @endif
+        
     </dl>
 
     <div class="actions">

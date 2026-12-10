@@ -17,10 +17,22 @@ class LoginController extends Controller
 
         $role = $data['role'];
 
+        $candidate = User::where('email', $data['email'])->where('role', $role)->first();
+
+        if (
+            $candidate
+            && ! $candidate->is_active
+        ) {
+            return back()
+                ->withInput($request->only('email', 'role'))
+                ->withErrors(['email' => 'Akun kamu dinonaktifkan. Hubungi Admin.']);
+        }
+
         if (Auth::attempt([
             'email' => $data['email'],
             'password' => $data['password'],
             'role' => $role,
+            'is_active' => true,
         ])) {
             $request->session()->regenerate();
 
@@ -34,7 +46,7 @@ class LoginController extends Controller
             ->withErrors([
                 'email' => 'Email atau password '.User::ROLE_LABELS[$role].' salah.',
             ]);
-    }
+}
 
     public function logout(Request $request): RedirectResponse
     {

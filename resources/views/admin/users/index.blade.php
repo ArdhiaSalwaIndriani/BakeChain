@@ -55,7 +55,12 @@
                             @endif
                             <small>{{ $user->email }}</small>
                         </td>
-                        <td><span class="badge role-{{ $user->role }}">{{ $user->roleLabel() }}</span></td>
+                        <td>
+                            <span class="badge role-{{ $user->role }}">{{ $user->roleLabel() }}</span>
+                            @unless ($user->is_active)
+                                <span class="self-tag" style="background:#fef3f2;color:#b42318">Nonaktif</span>
+                            @endunless
+                        </td>>
                         <td>{{ $user->created_at?->locale('id')->translatedFormat('j F Y') ?? '-' }}</td>
                         <td>
                             <div class="row-actions">

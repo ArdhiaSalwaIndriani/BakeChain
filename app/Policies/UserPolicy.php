@@ -63,4 +63,21 @@ class UserPolicy
         return $target->isAdmin()
             && User::where('role', User::ROLE_ADMIN)->count() <= 1;
     }
+
+    public function changeActive(User $actor, User $target, bool $newActive): Response
+    {
+        if ($newActive) {
+            return Response::allow();
+        }
+
+        if ($actor->is($target)) {
+            return Response::deny('Kamu tidak dapat menonaktifkan akunmu sendiri.');
+        }
+
+        if ($this->isLastAdmin($target)) {
+            return Response::deny('Admin terakhir tidak dapat dinonaktifkan.');
+        }
+
+        return Response::allow();
+    }
 }

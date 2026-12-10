@@ -17,6 +17,15 @@ class EnsureRole
             return redirect()->route('login');
         }
 
+        if (! $user->is_active) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('login')
+                ->withErrors(['email' => 'Akun kamu dinonaktifkan. Hubungi Admin.']);
+        }
+
         if (! $user->hasRole(...$roles)) {
             return redirect()->route($user->dashboardRoute());
         }

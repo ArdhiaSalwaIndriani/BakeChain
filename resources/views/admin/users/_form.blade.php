@@ -66,6 +66,28 @@
                        autocomplete="new-password" placeholder="Ulangi password"
                        @required(! $editing)>
             </div>
+
+            @php
+                $currentActive = old('is_active', $editing ? $user->is_active : true);
+            @endphp
+
+            <div class="field wide">
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
+                    <input type="checkbox" name="is_active" value="1"
+                        style="width:auto;min-height:0"
+                        @checked($currentActive)
+                        @disabled($isSelf)>
+                    <span>Akun aktif</span>
+                </label>
+
+                @if ($isSelf)
+                    <span class="field-hint">Akunmu sendiri tidak dapat dinonaktifkan agar kamu tidak kehilangan akses Admin.</span>
+                @else
+                    <span class="field-hint">Hilangkan centang untuk menonaktifkan akun. Pengguna tidak bisa login dan sesinya akan diakhiri.</span>
+                @endif
+
+                @error('is_active') <span class="field-error">{{ $message }}</span> @enderror
+            </div>
         </div>
 
         <div class="actions">
